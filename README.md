@@ -9,7 +9,7 @@ the card's files, sets up pads and the network, and updates itself.
 (from `docs/`): making a card, the launcher, and the sections every app shares. A new card: the release's
 `retrometal-card-<version>.zip`.
 
-This is the source of the launcher 0.9.0.5 beta (build `cbab8f66`, shown in its ABOUT section).
+This is the source of the launcher 0.9.0.6 beta (build `bfa98df8`, shown in its ABOUT section).
 
 The launcher is free software under the GNU General Public License, version 3 or (at your option) any later version
 (`COPYING`). The parts that are other people's, and their licences, are listed in `LICENSES.md`; `NOTICE` dates our
@@ -42,7 +42,7 @@ Pi 4's start code (Circle's `boot/armstub`). `release.py` packs them into `out/r
 the catalog offers it, with `SHA256SUMS`. The launcher unpacks it into `LAUNCHER/A` or `LAUNCHER/B` on its card when it
 updates itself, so the card starts on any of the three boards.
 
-**Releases:** GitHub Actions builds each tag, `v<version>` (this one `v0.9.0.5-beta`), in these steps and publishes the zips.
+**Releases:** GitHub Actions builds each tag, `v<version>` (this one `v0.9.0.6-beta`), in these steps and publishes the zips.
 Built with the same toolchain, in any folder without spaces in its path, the kernels are byte-identical to the
 release's.
 

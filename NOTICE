@@ -1,4 +1,4 @@
-The RETROMETAL launcher 0.9.0.5 beta, build cbab8f66: our changes to code that is other people's (GPLv3 section 5(a))
+The RETROMETAL launcher 0.9.0.6 beta, build bfa98df8: our changes to code that is other people's (GPLv3 section 5(a))
 
 components/rmunzip/tinfl.h
   tinfl v1.11 (Rich Geldreich's miniz, public domain), the inflate-only part of PhysicsFS 3.2.0's physfs_miniz.h,

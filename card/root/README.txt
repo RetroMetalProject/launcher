@@ -1,4 +1,4 @@
-RETROMETAL 0.9.0.5 beta (build cbab8f66): a starter card for the Raspberry Pi 3, 4 and 5
+RETROMETAL 0.9.0.6 beta (build bfa98df8): a starter card for the Raspberry Pi 3, 4 and 5
 Part of Retro Metal Project. Emulators and games for the Raspberry Pi, without Linux.
 
 1. Format a micro SD card as FAT32.

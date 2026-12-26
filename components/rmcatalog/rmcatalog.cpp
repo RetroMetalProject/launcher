@@ -444,6 +444,25 @@ boolean CRMCatalog::Verify (const std::string &rText, const std::string &rSignat
 	return TRUE;
 }
 
+// UTF-8's Latin-1 letters (C2/C3 xx) as the fonts have them, one byte each; other characters above ASCII left out
+static std::string Latin1 (const std::string &rText)
+{
+	std::string Result;
+	for (size_t i = 0; i < rText.size (); i++)
+	{
+		const u8 c = (u8) rText[i];
+		if ((c == 0xC2 || c == 0xC3) && i + 1 < rText.size () && ((u8) rText[i + 1] & 0xC0) == 0x80)
+		{
+			Result += (char) ((c & 0x03) << 6 | ((u8) rText[++i] & 0x3F));
+		}
+		else if (c < 0x80)
+		{
+			Result += (char) c;
+		}
+	}
+	return Result;
+}
+
 boolean CRMCatalog::Parse (const std::string &rText)
 {
 	TEntry *pEntry = 0;
@@ -546,6 +565,7 @@ boolean CRMCatalog::Parse (const std::string &rText)
 		else if (Key == "name")				{ pEntry->Name = Value; }
 		else if (Key == "kind")				{ pEntry->Kind = Value; }
 		else if (Key == "text")				{ pEntry->Text = Value; }
+		else if (Key == "text-utf8")			{ pEntry->Text = Latin1 (Value); }	// after text: with its accents
 		else if (Key == "licence")			{ pEntry->Licence = Value; }
 		else if (Key == "source")			{ pEntry->Source = Value; }
 	}
