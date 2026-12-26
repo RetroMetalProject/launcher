@@ -1,0 +1,105 @@
+# Written by RetroMetal tools/rpi: Circle's boot/config64.txt, mk/config.txt, apps/launcher/config.txt, mk/config-end.txt
+#
+# Enable 64-bit mode (AArch64)
+#
+# This file must be copied along with the generated kernel image
+# onto a SDHC card with FAT file system, if 64-bit mode is used.
+#
+# This file also enables the possibility to use two displays with
+# the Raspberry Pi 4 and selects the required mode for the USB host
+# controller of the Compute Module 4.
+#
+
+arm_64bit=1
+kernel_address=0x80000
+initial_turbo=0
+
+# Enable this for JTAG / SWD debugging!
+#enable_jtag_gpio=1
+
+[pi02]
+kernel=kernel8.img
+
+[pi2]
+kernel=kernel8.img
+
+[pi3]
+kernel=kernel8.img
+
+[pi3+]
+kernel=kernel8.img
+
+[pi4]
+armstub=armstub8-rpi4.bin
+kernel=kernel8-rpi4.img
+max_framebuffers=2
+
+[cm4]
+otg_mode=1
+
+[pi5]
+kernel=kernel_2712.img
+#framebuffer_depth=32
+#framebuffer_ignore_alpha=1
+
+[all]
+# Every RetroMetal card: tools/rpi card appends this to Circle's config64.txt, under [all], before the
+# app's own config.txt lines.
+#
+# HDMI: full-range RGB (0-255) on every mode. The firmware's default sends limited range (16-235) on CEA
+# modes such as 720p, which some displays read as full range: black 13, white 233.
+hdmi_pixel_encoding=2
+
+# The GPU's scaling, where a framebuffer is smaller than the display (ZXMetalCircle's on a Pi 3):
+# nearest neighbour, sharp pixels. Apps that draw at the display's size are not scaled.
+scaling_kernel=8
+
+# The Pi 4 family at 1.5 GHz: at the Pi 400's default 1.8 GHz (also the 4B's from
+# revision 1.4, not confirmed) the firmware answers the vsync wait a refresh late once a second, a late frame a second in
+# every app that waits for it; at 1.5 GHz it never does.
+# The GPU core never below its 500 MHz: when the GPU is idle the firmware
+# lowers its clock, and then answers the vsync wait a refresh late, about twice a second on the 4B at 1.5 GHz (an idle
+# screen shows a frame twice); at 500 every frame is new, and the ARM's speed is the same (Celeste 4,258 us a frame)
+[pi4]
+arm_freq=1500
+core_freq_min=500
+# The Pi 5 family at 1.5 GHz too: its default 2.4 GHz isn't needed, and a bare board
+# (no fan, as some users will run it) reached 68.6 C within a minute there with a core spinning in the refresh wait
+[pi5]
+arm_freq=1500
+[all]
+
+# launcher: appended to Circle's config64.txt by tools/rpi card, under [all].
+# The firmware applies these at every boot; apps in APPS/ get them too (app.txt may add more).
+# HDMI at 1280x720, 60 Hz (CEA mode 4): the launcher's and the test pattern's size.
+hdmi_group=1
+hdmi_mode=4
+# HDMI when a display answers at power-on, composite otherwise; video.txt may force one
+disable_overscan=1
+
+# Every card, last: video.txt, written by components/rmvideo: the composite standard and
+# scan, HDMI's mode (720p at 60 or 50 Hz, overriding the app's own lines above), and an output forced;
+# empty or missing, the firmware's rule, its default composite (NTSC) and the app's HDMI mode.
+# Then launcher.txt, written by the launcher's update (components/rmcatalog): os_prefix=LAUNCHER/A/ or B/,
+# the slot an updated launcher boots from; missing, the root's launcher (the card's own, never updated).
+# Then app.txt, written by the launcher (components/rmapps), may set os_prefix=APPS/<name>/
+# so that the firmware boots that app's folder (a later os_prefix wins); empty or missing, it boots the
+# launcher: launcher.txt's slot, or the root.
+[all]
+include video.txt
+include launcher.txt
+include app.txt
+
+# Rescue: GPIO3 (header pin 5) shorted to a GND pin (6, 9, ...) at power-on boots the root,
+# whatever app.txt says. GPIO3 has the board's pull-up, so it reads 1 without the jumper, and
+# an empty os_prefix= cancels the one app.txt set. It also undoes video.txt's forced output
+# and HDMI rate: the firmware's rule, HDMI when a display answers and composite otherwise,
+# HDMI at 1280x720, 60 Hz; on the Pi 4 family enable_tvout=0, so HDMI.
+[gpio3=0]
+os_prefix=
+hdmi_ignore_hotplug=0
+hdmi_force_hotplug=0
+enable_tvout=0
+hdmi_group=1
+hdmi_mode=4
+[all]

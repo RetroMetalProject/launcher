@@ -1,0 +1,9 @@
+# Written by RetroMetal tools/rpi card: the video output, read at boot; the
+# launcher rewrites it. Composite: PAL, 50 Hz, progressive
+sdtv_mode=18
+sdtv_aspect=1
+disable_overscan=1
+# HDMI: 1280x720, 60 Hz (CEA mode 4)
+hdmi_group=1
+hdmi_mode=4
+# The firmware's rule: HDMI when a display answers at power-on, composite otherwise

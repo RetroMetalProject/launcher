@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (c) 2026 David Crespo Tascón
+     The RetroMetal guide, Spanish (en.html's translation): the card, the launcher, CATALOG and the sections every app
+     shares. Each app's own guide links here. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de RetroMetal</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="name" href="#top">RETROMETAL</a>
+  <span class="lang"><a href="en.html">English</a> <a class="on" href="es.html">Español</a></span>
+  <span class="stripes" aria-hidden="true"></span>
+</header>
+
+<main id="top">
+<h1 class="title">RETROMETAL</h1>
+<p class="lead">Emuladores y juegos para la Raspberry Pi, sin Linux · launcher 0.9.0.4 beta</p>
+
+<nav class="toc">
+<ol>
+  <li><a href="#what">Qué es RetroMetal</a></li>
+  <li><a href="#need">Qué necesitas</a></li>
+  <li><a href="#card">Preparar la tarjeta</a></li>
+  <li><a href="#first">El primer arranque</a></li>
+  <li><a href="#network">NETWORK: el cable, la Wi-Fi, el reloj y el servidor de archivos</a></li>
+  <li><a href="#catalog">CATALOG: instalar, actualizar y borrar apps</a></li>
+  <li><a href="#apps">APPS: arrancar una app</a></li>
+  <li><a href="#files">FILES: File Commander</a></li>
+  <li><a href="#input">INPUT: teclados, mandos y ratones</a></li>
+  <li><a href="#settings">SETTINGS: el vídeo</a></li>
+  <li><a href="#about">ABOUT</a></li>
+  <li><a href="#trouble">Problemas y soluciones</a></li>
+  <li><a href="#credits">Créditos y licencias</a></li>
+</ol>
+</nav>
+
+<h2 id="what"><span class="n">1.</span> Qué es RetroMetal</h2>
+<p>RetroMetal es una tarjeta micro SD para la Raspberry Pi que arranca directamente en un menú, el <b>launcher</b>, sin
+Linux. Desde el launcher instalas emuladores del catálogo del proyecto, los arrancas y los mantienes al día. Cada
+emulador funciona solo en la Pi, así que arranca en segundos.</p>
+<p>Las apps del catálogo, cada una con su propia guía:</p>
+<table class="keys">
+  <tr><th>App</th><th>Juega a</th></tr>
+  <tr><td><a href="https://retrometalproject.github.io/metalnext/es.html">MetalNext</a></td><td>programas de ZX Spectrum Next, y NextZXOS</td></tr>
+  <tr><td><a href="https://github.com/RetroMetalProject/metalmaster">MetalMaster</a></td><td>juegos de Sega Master System</td></tr>
+  <tr><td><a href="https://github.com/RetroMetalProject/metalengine">MetalEngine</a></td><td>juegos de PC Engine</td></tr>
+  <tr><td><a href="https://github.com/RetroMetalProject/metalzepto8">MetalZepto8</a></td><td>cartuchos de PICO-8</td></tr>
+  <tr><td><a href="https://retrometalproject.github.io/metaldore/es.html">MetalDore</a></td><td>juegos de Commodore 64</td></tr>
+  <tr><td><a href="https://retrometalproject.github.io/metalzx/es.html">MetalZX</a></td><td>juegos de ZX Spectrum</td></tr>
+</table>
+<p>Esta guía explica la tarjeta, el launcher y las secciones que comparten todas las apps: FILES, INPUT, NETWORK y los
+ajustes de vídeo. La guía de cada app explica el resto.</p>
+
+<h2 id="need"><span class="n">2.</span> Qué necesitas</h2>
+<ul>
+  <li>Una <b>Raspberry Pi 3 Model B o B+</b>, una <b>Raspberry Pi 4 Model B</b>, una <b>Raspberry Pi 400</b>, una
+  <b>Raspberry Pi 5</b> o una <b>Raspberry Pi 500</b>, con su fuente de alimentación.</li>
+  <li>Una <b>tarjeta micro SD</b>. Los archivos de la tarjeta ocupan unos 16 MB; la guía de cada app dice cuánto
+  necesita.</li>
+  <li>Una <b>pantalla</b>: un monitor o una tele HDMI, o una tele con entrada de vídeo compuesto, conectada con un cable
+  AV para Raspberry Pi (de su conector de 3,5 mm a la entrada RCA amarilla de la tele). Una Pi 4, 400, 5 o 500 necesita
+  un cable o adaptador micro HDMI; la Pi 400, la 5 y la 500 solo tienen HDMI.</li>
+  <li>Un <b>teclado USB</b>, o un <b>mando USB</b>. Para escribir la contraseña de una Wi-Fi hace falta el teclado.</li>
+  <li>Una <b>red</b>: un cable Ethernet, o Wi-Fi. El launcher instala las apps por internet.</li>
+  <li>Un <b>ordenador</b> con lector de tarjetas SD, para preparar la tarjeta.</li>
+</ul>
+
+<h2 id="card"><span class="n">3.</span> Preparar la tarjeta</h2>
+<h3>3.1 Descargar la tarjeta</h3>
+<p>En la <a href="https://github.com/RetroMetalProject/launcher/releases">página de versiones del launcher</a>, abre la
+última versión y descarga <b><code>retrometal-card-&lt;versión&gt;.zip</code></b> (unos 8 MB). Contiene una tarjeta
+entera para la Raspberry Pi 3, 4 y 5.</p>
+
+<h3>3.2 Formatear la tarjeta</h3>
+<p>La Pi solo arranca de una tarjeta formateada en <b>FAT32</b>, con una sola partición. Las tarjetas de 32 GB o menos
+suelen venir así. Las más grandes vienen formateadas en exFAT y la Pi no arranca de ellas, así que hay que formatearlas
+antes. Formatear borra todo lo que haya en la tarjeta.</p>
+<ul>
+  <li><b>Cualquier ordenador:</b> Raspberry Pi Imager, <i>Choose OS</i>, <i>Erase</i> («Format card as FAT32»). Sirve
+  para tarjetas de cualquier tamaño.</li>
+  <li><b>Windows:</b> el Explorador de archivos, clic derecho sobre la tarjeta, <i>Formatear</i>, FAT32 (Windows solo
+  ofrece FAT32 para tarjetas de 32 GB o menos).</li>
+  <li><b>macOS:</b> Utilidad de Discos, la tarjeta, <i>Borrar</i>: formato <i>MS-DOS (FAT)</i>, esquema <i>Registro de
+  arranque maestro</i>.</li>
+  <li><b>Linux:</b> Discos de GNOME, o <code>mkfs.vfat -F 32</code> sobre la partición de la tarjeta.</li>
+</ul>
+
+<h3>3.3 Copiar los archivos</h3>
+<p>Descomprime el zip y copia todo su contenido en la <b>raíz</b> de la tarjeta, no dentro de una carpeta. La tarjeta
+queda así:</p>
+<pre class="tree">bootcode.bin, start*.elf, fixup*.dat  <span class="c">los archivos de arranque de la Raspberry Pi</span>
+armstub8-rpi4.bin                    <span class="c">el código de arranque de la Pi 4</span>
+*.dtb, overlays/                     <span class="c">los árboles de dispositivos</span>
+firmware/                            <span class="c">el firmware de los chips Wi-Fi</span>
+config.txt, cmdline.txt              <span class="c">los ajustes de la Pi</span>
+app.txt, video.txt                   <span class="c">el modo de vídeo y la app que arranca, los escribe el launcher</span>
+kernel8.img                          <span class="c">el launcher para la Pi 3</span>
+kernel8-rpi4.img                     <span class="c">el launcher para la Pi 4 y la 400</span>
+kernel_2712.img                      <span class="c">el launcher para la Pi 5 y la 500</span>
+README.txt, COPYING, LICENCE.*       <span class="c">sobre la tarjeta, y las licencias</span></pre>
+<p>El launcher añade sus propias carpetas según hace falta: <code>APPS/</code> para las apps que instala,
+<code>LAUNCHER/</code> para sus propias actualizaciones. Tus juegos y archivos pueden ir en cualquier otro sitio de la
+tarjeta.</p>
+
+<h2 id="first"><span class="n">4.</span> El primer arranque</h2>
+<h3>4.1 Conectar y encender</h3>
+<p>Pon la tarjeta en la Pi, conecta la pantalla, el teclado o el mando, y el cable de red si lo usas, y por último la
+alimentación. El launcher aparece en unos segundos. Usa HDMI si hay una pantalla conectada al encender, y vídeo
+compuesto si no.</p>
+<p>En una Pi 4, 400, 5 o 500, conecta la pantalla al puerto HDMI que está junto a la toma de corriente (HDMI0). En el
+otro, la pantalla dice «CONNECT TO HDMI0»: cambia el cable y pulsa cualquier tecla.</p>
+<p>Una tarjeta nueva todavía no tiene apps, así que el launcher se abre en <b>CATALOG</b>, con la primera app
+seleccionada. Antes necesita la red: enchufa un cable, o conéctate a tu Wi-Fi en NETWORK (sección 5).</p>
+<figure><img src="images/catalog-first.png" alt="CATALOG en una tarjeta nueva" width="1280" height="720">
+<figcaption>El primer arranque: CATALOG, con MetalNext seleccionado.</figcaption></figure>
+
+<h3>4.2 Las secciones</h3>
+<p>El launcher tiene siete secciones en la parte de arriba: <b>APPS</b>, <b>CATALOG</b>, <b>FILES</b>, <b>INPUT</b>,
+<b>NETWORK</b>, <b>SETTINGS</b> y <b>ABOUT</b>. La línea al pie de la pantalla muestra las teclas de cada sección.</p>
+<table class="keys">
+  <tr><th>Teclado</th><th>Mando</th><th></th></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>←</kbd> <kbd>→</kbd>, <kbd>Mayús</kbd>+<kbd>Tab</kbd> <kbd>Tab</kbd></td><td>LB, RB</td><td>la sección anterior o la siguiente</td></tr>
+  <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>cruceta arriba, abajo</td><td>moverse</td></tr>
+  <tr><td><kbd>Enter</kbd></td><td>A, Start</td><td>lo que dice la línea del pie</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>B</td><td>cancelar una pregunta, cerrar una lista</td></tr>
+</table>
+<p>Todas las apps muestran en su propia pantalla las mismas secciones FILES, INPUT, NETWORK y SETTINGS, con las mismas
+teclas.</p>
+
+<h3>4.3 El vídeo al encender</h3>
+<p>Si no se ve nada, pulsa <kbd>H</kbd> (HDMI) o <kbd>C</kbd> (vídeo compuesto) durante los primeros segundos tras
+encender: la Pi se reinicia con esa salida, y la conserva. <kbd>A</kbd> vuelve a la automática. El modo de vídeo se
+elige en SETTINGS (sección 10).</p>
+
+<h3>4.4 Apagar</h3>
+<p>RetroMetal no tiene una opción de apagado: basta con desenchufar la Pi o cortar su alimentación. Hazlo cuando no se
+esté escribiendo nada en la tarjeta. No mientras el launcher instala o borra una app, ni mientras se copia un archivo
+(en File Commander o con el servidor de archivos), ni mientras un juego guarda. Si la Pi se apagó mientras escribía,
+revisa la tarjeta en un ordenador (Windows: <i>Comprobar</i> en las propiedades de la tarjeta; macOS: Utilidad de
+Discos, <i>Primera ayuda</i>; Linux: <code>fsck.vfat</code>).</p>
+
+<h2 id="network"><span class="n">5.</span> NETWORK: el cable, la Wi-Fi, el reloj y el servidor de archivos</h2>
+<p>Con un cable Ethernet enchufado, la Pi se conecta a la red sola. Para la Wi-Fi hay que elegir una red una vez. La
+red instala y actualiza las apps, pone el reloj en hora y permite copiar archivos desde un ordenador o un móvil.</p>
+<figure><img src="images/network.png" alt="NETWORK" width="1280" height="720">
+<figcaption>NETWORK, por cable.</figcaption></figure>
+<p>Las filas muestran la conexión (CONNECTION: el cable o la Wi-Fi, y la dirección de la Pi), la Wi-Fi (WI-FI: las
+redes guardadas), el reloj (CLOCK) y el servidor de archivos (FILE SERVER). La fila de abajo, ACTION, elige qué hacer
+con <kbd>←</kbd> <kbd>→</kbd>; <kbd>Enter</kbd> lo hace:</p>
+<table class="keys">
+  <tr><th>Acción</th><th></th></tr>
+  <tr><td>SYNC CLOCK</td><td>pone el reloj en hora por internet ahora (también se pone al encender)</td></tr>
+  <tr><td>ZONE</td><td>tu zona horaria: <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Enter</kbd> la fija</td></tr>
+  <tr><td>FILE SERVER</td><td>la tarjeta en un navegador (5.2)</td></tr>
+  <tr><td>JOIN</td><td>las redes Wi-Fi al alcance (<kbd>R</kbd> vuelve a buscar): elige una, escribe su contraseña
+  (<kbd>F2</kbd> la muestra), <kbd>Enter</kbd> la guarda</td></tr>
+  <tr><td>FORGET</td><td>una red guardada: <kbd>Enter</kbd> y otra vez <kbd>Enter</kbd></td></tr>
+  <tr><td>USE WI-FI, USE CABLE</td><td>en una Pi con los dos, cuál usar (la Pi se reinicia)</td></tr>
+</table>
+<p><kbd>Esc</kbd> cierra una lista o un campo.</p>
+
+<h3>5.1 El reloj</h3>
+<p>La Pi no tiene reloj propio: pide la hora a internet al encender. Elige tu zona horaria una vez, en ZONE (o en
+SETTINGS, CLOCK ZONE). Todas las apps la usan.</p>
+
+<h3>5.2 El servidor de archivos</h3>
+<p>ACTION, FILE SERVER, <kbd>Enter</kbd>: la pantalla muestra una dirección, como <code>http://192.168.1.20/</code>, y
+un código QR. Abre la dirección en un navegador de un ordenador o un móvil conectado a la misma red, o escanea el código
+QR con el móvil.</p>
+<figure><img src="images/fileserver-tv.png" alt="El servidor de archivos en la tele" width="1280" height="720">
+<figcaption>El servidor de archivos funcionando: su dirección, y un código QR para el móvil.</figcaption></figure>
+<p>La página muestra las carpetas de la tarjeta:</p>
+<ul>
+  <li>arrastra archivos y carpetas sobre ella para copiarlos a la tarjeta (o usa UPLOAD FILES, UPLOAD FOLDER; en un
+  móvil, UPLOAD);</li>
+  <li>renombra, mueve y borra; ve imágenes y archivos de texto; descarga una carpeta como ZIP.</li>
+</ul>
+<p>Los archivos de arranque de la Pi aparecen como LOCKED, para que no se borren por error.</p>
+<figure><img src="images/fileserver-page.png" alt="La página del servidor de archivos" width="1280" height="720">
+<figcaption>La página en el navegador de un ordenador.</figcaption></figure>
+<p>El servidor funciona mientras se ve su pantalla; <kbd>Esc</kbd> lo para. Mientras funciona, cualquiera en tu red
+puede abrir la tarjeta. En una red compartida, pulsa <kbd>Enter</kbd> en la pantalla del servidor para activar un PIN:
+la pantalla lo muestra y el navegador lo pide una vez.</p>
+
+<h2 id="catalog"><span class="n">6.</span> CATALOG: instalar, actualizar y borrar apps</h2>
+<p>CATALOG muestra las apps del catálogo del proyecto, que se lee de internet: primero el propio launcher, después los
+emuladores. El catálogo está firmado, y el launcher comprueba la firma y cada archivo que descarga.</p>
+<figure><img src="images/catalog.png" alt="CATALOG" width="1280" height="720">
+<figcaption>CATALOG con todas las apps instaladas.</figcaption></figure>
+<p>Cada fila muestra la app, su tipo, su estado y, a la derecha, su tamaño o la versión instalada:</p>
+<table class="keys">
+  <tr><th>Estado</th><th></th></tr>
+  <tr><td>NEW</td><td>no está en la tarjeta: <kbd>Enter</kbd> la instala</td></tr>
+  <tr><td>UPDATE 1.2.0</td><td>hay una versión más nueva: <kbd>Enter</kbd> la actualiza</td></tr>
+  <tr><td>INSTALLED 1.0.0</td><td>al día</td></tr>
+  <tr><td>OLDER 1.0.0</td><td>la tuya es más nueva que la del catálogo (una versión de pruebas): <kbd>Enter</kbd> vuelve
+  a la del catálogo</td></tr>
+  <tr><td>NOT FOR THIS PI</td><td>esta app no funciona en esta placa</td></tr>
+</table>
+<table class="keys">
+  <tr><th>Teclado</th><th>Mando</th><th></th></tr>
+  <tr><td><kbd>Enter</kbd> y otra vez <kbd>Enter</kbd></td><td>A</td><td>instalar, actualizar o volver a la versión del
+  catálogo; la primera pulsación pregunta</td></tr>
+  <tr><td><kbd>U</kbd> y otra vez <kbd>U</kbd></td><td>X</td><td>actualizar todas las apps con UPDATE</td></tr>
+  <tr><td><kbd>D</kbd> y otra vez <kbd>D</kbd></td><td>Select y otra vez Select</td><td>borrar una app
+  instalada</td></tr>
+  <tr><td><kbd>R</kbd></td><td>Y</td><td>volver a leer el catálogo</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>B</td><td>cancelar la pregunta</td></tr>
+</table>
+<p>Cada pregunta espera 5 segundos la segunda pulsación. Mientras una app se descarga e instala, su progreso ocupa la
+pantalla; por cable tarda unos segundos.</p>
+<figure><img src="images/catalog-install.png" alt="Instalando una app" width="1280" height="720">
+<figcaption>Instalando: la descarga, luego se descomprime y luego se comprueba cada archivo.</figcaption></figure>
+<p><b>Actualizar</b> conserva tus propios archivos de la carpeta de la app. <b>Borrar</b> elimina la carpeta de la app en
+<code>APPS/</code>; lo que la app guarda en otros sitios de la tarjeta, como tus juegos y la carpeta
+<code>METALNEXT/</code> de MetalNext, se queda.</p>
+<h3>6.1 La actualización del propio launcher</h3>
+<p>La fila del launcher actualiza el propio launcher: <kbd>Enter</kbd> y otra vez <kbd>Enter</kbd>, y el launcher se
+reinicia en la versión nueva. El launcher que trajo la tarjeta se queda en ella: si alguna vez uno nuevo no arranca,
+borra <code>launcher.txt</code> de la tarjeta en un ordenador, y la tarjeta arranca aquel.</p>
+
+<h2 id="apps"><span class="n">7.</span> APPS: arrancar una app</h2>
+<p>APPS muestra las apps de la tarjeta. La estrella marca la última con la que jugaste; el cursor empieza sobre
+ella.</p>
+<figure><img src="images/apps.png" alt="APPS" width="1280" height="720">
+<figcaption>APPS, con cuatro apps instaladas.</figcaption></figure>
+<table class="keys">
+  <tr><th>Teclado</th><th>Mando</th><th></th></tr>
+  <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>cruceta arriba, abajo</td><td>moverse</td></tr>
+  <tr><td><kbd>←</kbd> <kbd>→</kbd>, <kbd>RePág</kbd> <kbd>AvPág</kbd></td><td>cruceta izquierda, derecha</td><td>una página arriba o abajo</td></tr>
+  <tr><td><kbd>Enter</kbd></td><td>A, Start</td><td>arrancar la app</td></tr>
+  <tr><td><kbd>O</kbd></td><td>X</td><td>el orden: A–Z, por tipo o recientes</td></tr>
+  <tr><td><kbd>R</kbd></td><td>Y</td><td>volver a leer la tarjeta</td></tr>
+</table>
+<p>La Pi se reinicia en la app. Una app marcada NO KERNEL no tiene versión para esta placa.</p>
+<h3>7.1 Volver al launcher</h3>
+<p>Desde una app, cualquiera de estas vuelve aquí: <b>EXIT TO LAUNCHER</b> en el menú de la app durante una partida;
+<b>EXIT</b> en sus SETTINGS (<kbd>Enter</kbd> y otra vez <kbd>Enter</kbd>); o mantener pulsado <kbd>Esc</kbd> 2
+segundos (<kbd>F12</kbd> en MetalNext), o Select y Start de un mando a la vez 1 segundo.</p>
+
+<h2 id="files"><span class="n">8.</span> FILES: File Commander</h2>
+<p>FILES abre File Commander: los archivos de la tarjeta en dos paneles, para copiarlos, moverlos, renombrarlos,
+borrarlos, verlos y editarlos. <kbd>Enter</kbd> (A en un mando) lo abre; <kbd>F10</kbd> (el botón Home de un mando,
+pulsado 2 segundos) vuelve.</p>
+<figure><img src="images/filecmd.png" alt="File Commander" width="1280" height="720">
+<figcaption>File Commander: la tarjeta a la izquierda, <code>APPS</code> a la derecha.</figcaption></figure>
+<p><kbd>Tab</kbd> pasa al otro panel; <kbd>Enter</kbd> abre una carpeta, <kbd>Retroceso</kbd> sube, escribir las
+primeras letras de un nombre salta a él. <kbd>Ins</kbd> marca archivos. <kbd>F3</kbd> muestra un archivo, <kbd>F4</kbd>
+lo edita, <kbd>F5</kbd> copia al otro panel, <kbd>F6</kbd> mueve o renombra, <kbd>F7</kbd> crea una carpeta,
+<kbd>F8</kbd> borra (tras una pregunta), <kbd>F1</kbd> muestra todas las teclas.</p>
+
+<h2 id="input"><span class="n">9.</span> INPUT: teclados, mandos y ratones</h2>
+<p>INPUT muestra lo que hay conectado por USB, y qué mando es cada jugador. Los menús del launcher aceptan cualquier
+mando; los jugadores importan en los juegos.</p>
+<figure><img src="images/input.png" alt="INPUT" width="1280" height="720">
+<figcaption>INPUT: cuatro jugadores, un teclado y un ratón.</figcaption></figure>
+<table class="keys">
+  <tr><th>Fila</th><th></th></tr>
+  <tr><td>PLAYER 1 a 4</td><td>el mando de cada jugador y su puerto USB. <kbd>←</kbd> <kbd>→</kbd> pasan el mando al
+  jugador anterior o al siguiente; se recuerda para la próxima vez. <kbd>Enter</kbd> lo prueba: sus botones en
+  pantalla; ahí, <kbd>R</kbd> los reasigna (9.1).</td></tr>
+  <tr><td>ASSIGN</td><td><kbd>Enter</kbd> y luego pulsa A en cada mando, en el orden de los jugadores. <kbd>Esc</kbd>
+  termina.</td></tr>
+  <tr><td>KEYBOARDS</td><td>cada teclado. <kbd>Enter</kbd> lo prueba; <kbd>Esc</kbd> pulsado 2 segundos sale de la
+  prueba (<kbd>F12</kbd> en MetalNext).</td></tr>
+  <tr><td>LAYOUT</td><td>US o SPANISH: las letras que escriben File Commander y la prueba del teclado. Los juegos leen
+  las teclas por su posición, sea cual sea la distribución.</td></tr>
+  <tr><td>MICE</td><td>cada ratón. <kbd>Enter</kbd> lo prueba: el puntero, los botones, la rueda.</td></tr>
+</table>
+<p>El receptor de un mando inalámbrico aparece en DONGLES WITHOUT A PAD hasta que se conecta su mando: apaga y enciende
+el mando.</p>
+<h3>9.1 Reasignar los botones de un mando</h3>
+<p>En la prueba de un mando, pulsa <kbd>R</kbd> (o mantén la Y del mando un segundo) y elige:</p>
+<ul>
+  <li><kbd>G</kbd>, guiado: la pantalla ilumina cada control por turno; pulsa el botón que quieras para él
+  (<kbd>Espacio</kbd> se salta uno, <kbd>Esc</kbd> cancela). Después, la lista, para revisarla.</li>
+  <li><kbd>L</kbd>, la lista: cada control y el botón en que está. <kbd>Enter</kbd> sobre un control y pulsa su botón
+  nuevo; SAVE guarda la lista.</li>
+</ul>
+<p><kbd>D</kbd> dos veces, en la prueba, vuelve a los botones de fábrica del mando. La asignación se guarda en la
+tarjeta, en <code>PADS</code>, para todos los mandos de ese modelo, y todas las apps la usan.</p>
+
+<h2 id="settings"><span class="n">10.</span> SETTINGS: el vídeo</h2>
+<figure><img src="images/settings.png" alt="SETTINGS" width="1280" height="720">
+<figcaption>SETTINGS del launcher.</figcaption></figure>
+<table class="keys">
+  <tr><th>Fila</th><th></th></tr>
+  <tr><td>VIDEO OUTPUT</td><td>AUTO (HDMI si hay una pantalla conectada al encender, vídeo compuesto si no), HDMI o
+  COMPOSITE: <kbd>←</kbd> <kbd>→</kbd> eligen, <kbd>Enter</kbd> la activa; la Pi se reinicia si cambia la
+  salida</td></tr>
+  <tr><td>VIDEO MODE</td><td>el modo (10.1)</td></tr>
+  <tr><td>CLOCK ZONE</td><td>tu zona horaria, como ZONE en NETWORK</td></tr>
+  <tr><td>RESTART</td><td>reinicia la Pi: <kbd>Enter</kbd> y otra vez <kbd>Enter</kbd></td></tr>
+</table>
+<p>Los SETTINGS de cada app tienen las mismas filas de vídeo, y otras propias, que explica su guía.</p>
+<h3>10.1 El modo de vídeo</h3>
+<p>VIDEO MODE muestra el modo: en HDMI, 720p o 1080p a 50 o 60 Hz, y los modos 4:3 480p (60 Hz) y 576p (50 Hz), para
+un televisor 4:3 o un CRT con un conversor; en vídeo compuesto, el estándar: PAL, NTSC, PAL60 o NTSC 4.43.
+<kbd>←</kbd> <kbd>→</kbd> eligen otro en la propia fila, y la línea del pie dice «ENTER: switch and restart».</p>
+<figure><img src="images/video-choose.png" alt="Eligiendo un modo de vídeo" width="1280" height="720">
+<figcaption>VIDEO MODE: elegido HDMI 720p50, con HDMI 720p60 en pantalla.</figcaption></figure>
+<p><kbd>Enter</kbd> lo activa. La Pi se reinicia en el modo nuevo y pregunta KEEP THIS VIDEO MODE? <kbd>Enter</kbd> (A
+en un mando) lo conserva, para el launcher y todas las apps. <kbd>Esc</kbd>, cualquier otra tecla o 10 segundos vuelven
+al modo anterior, así que si la pantalla no puede mostrar el modo nuevo, a los 10 segundos todo vuelve a verse.</p>
+<figure><img src="images/video-keep.png" alt="¿Conservar este modo de vídeo?" width="1280" height="720">
+<figcaption>Tras el cambio: Enter lo conserva, con los segundos que quedan.</figcaption></figure>
+
+<h2 id="about"><span class="n">11.</span> ABOUT</h2>
+<figure><img src="images/about.png" alt="ABOUT" width="1280" height="720">
+<figcaption>ABOUT: la versión y la compilación del launcher.</figcaption></figure>
+<p>ABOUT muestra la versión y la compilación del launcher, desde dónde funciona («the card's own», el de la tarjeta, o
+«slot A» o «slot B» tras una actualización), la dirección del catálogo y la licencia.</p>
+
+<h2 id="trouble"><span class="n">12.</span> Problemas y soluciones</h2>
+<table class="keys">
+  <tr><th>Qué pasa</th><th>Qué hacer</th></tr>
+  <tr><td>No se ve nada</td><td>Los archivos tienen que estar en la raíz de una tarjeta FAT32 (3.2, 3.3). Con HDMI,
+  enciende la pantalla antes que la Pi. Pulsa <kbd>H</kbd> (HDMI) o <kbd>C</kbd> (vídeo compuesto) mientras arranca
+  (4.3).</td></tr>
+  <tr><td>«CONNECT TO HDMI0»</td><td>Una Pi 4, 400, 5 o 500 con la pantalla en su segundo puerto HDMI: pasa el cable al
+  puerto que está junto a la toma de corriente y pulsa cualquier tecla.</td></tr>
+  <tr><td>Un modo de vídeo nuevo no se ve</td><td>Espera 10 segundos: la Pi vuelve al modo anterior (10.1).</td></tr>
+  <tr><td>La imagen de la tele se desplaza o no tiene color</td><td>La tele necesita otro estándar: SETTINGS, VIDEO
+  MODE, <kbd>←</kbd> <kbd>→</kbd> hasta NTSC (o PAL), <kbd>Enter</kbd> y luego <kbd>Enter</kbd> para conservarlo. Una
+  imagen que se desplaza suele leerse lo bastante para llegar ahí.</td></tr>
+  <tr><td>CATALOG dice «No network»</td><td>Enchufa un cable, o conéctate a tu Wi-Fi con JOIN en NETWORK (sección 5);
+  luego <kbd>R</kbd> en CATALOG.</td></tr>
+  <tr><td>«The catalog could not be downloaded»</td><td>La red no tiene internet, o el sitio no respondió:
+  <kbd>R</kbd> lo vuelve a intentar.</td></tr>
+  <tr><td>«CATALOG NOT TRUSTED»</td><td>Lo descargado no es el catálogo firmado del proyecto (una red que cambia las
+  páginas, por ejemplo), así que no se ha instalado nada de él. <kbd>Enter</kbd> cierra el aviso; vuelve a intentarlo
+  más tarde, o en otra red.</td></tr>
+  <tr><td>El launcher no arranca tras su propia actualización</td><td>En un ordenador, borra <code>launcher.txt</code>
+  de la tarjeta: arranca el launcher que trajo (6.1).</td></tr>
+  <tr><td>Un mando no hace nada en un juego</td><td>INPUT: ¿aparece en algún PLAYER? <kbd>←</kbd> <kbd>→</kbd> lo pasan
+  al jugador 1 (sección 9).</td></tr>
+  <tr><td>La página del servidor de archivos no se abre</td><td>El ordenador o el móvil tienen que estar en la misma red
+  que la Pi. Escribe la dirección tal como la muestra la pantalla, con <code>http://</code> (5.2).</td></tr>
+  <tr><td>El reloj no está en hora</td><td>NETWORK: la Pi necesita internet (SYNC CLOCK) y tu zona horaria en ZONE
+  (5.1).</td></tr>
+  <tr><td>La Pi se apagó mientras escribía</td><td>Revisa la tarjeta en un ordenador (4.4).</td></tr>
+</table>
+
+<h2 id="credits"><span class="n">13.</span> Créditos y licencias</h2>
+<p>El launcher de RetroMetal © 2026 David Programa. Es software libre bajo la Licencia Pública General de GNU, versión 3
+o cualquier versión posterior; su código fuente está en
+<a href="https://github.com/RetroMetalProject/launcher">github.com/RetroMetalProject/launcher</a>, y el de cada app en su
+propio repositorio de <a href="https://github.com/RetroMetalProject">RetroMetalProject</a>.</p>
+<p>Construido sobre <a href="https://github.com/rsta2/circle">Circle</a> (Rene Stange), con FatFs de ChaN, el código de
+arranque de la Pi 4 (Raspberry Pi Ltd y Stephen Warren) y el controlador Wi-Fi portado de Plan 9;
+<a href="https://github.com/smuehlst/circle-stdlib">circle-stdlib</a> (Stephan Mühlstrasser), con newlib para Circle;
+el <a href="https://github.com/rsta2/hostap">hostap</a> de Circle (Jouni Malinen y sus colaboradores; BSD) para la
+Wi-Fi; <a href="https://github.com/Mbed-TLS/mbedtls">Mbed TLS</a> (los colaboradores de Mbed TLS; Apache 2.0) para el
+HTTPS y las firmas del catálogo; el <a href="https://github.com/nayuki/QR-Code-generator">generador de códigos QR de
+Project Nayuki</a> (MIT); la fuente <a href="https://terminus-font.sourceforge.net">Terminus</a> (Dimitar Zhekov). La
+tarjeta lleva el <a href="https://github.com/raspberrypi/firmware">firmware de la Raspberry Pi</a> y sus árboles de
+dispositivos (Raspberry Pi Ltd; los árboles de dispositivos, compilados de Linux, GPL v2) y el firmware de los chips
+Wi-Fi (Cypress y Synaptics), cada uno con su licencia.</p>
+<p>Raspberry Pi es una marca de Raspberry Pi Ltd.</p>
+
+<footer>Guía de RetroMetal · launcher 0.9.0.4 beta · <a href="#top">Arriba</a></footer>
+</main>
+</body>
+</html>
