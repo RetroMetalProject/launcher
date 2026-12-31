@@ -22,9 +22,10 @@
 
 static const char From[] = "catalog";
 
-// The catalog read when settings.txt names none (the RetroMetalProject organisation's, on GitHub Pages);
+// The catalog read when settings.txt names none (the RetroMetalProject organisation's, on GitHub Pages and
+// at the repository's raw address);
 // settings.txt's `catalog` (the link's `catalog url`) still points elsewhere: a private catalog, a test one
-static const char DefaultCatalog[] = "https://retrometalproject.github.io/catalog/catalog.txt";
+static const char DefaultCatalog[] = RM_CATALOG_URL;
 
 #ifndef CATALOG_EMPTY_TEXT
 #define CATALOG_EMPTY_TEXT	"No apps in the catalog yet."
@@ -48,7 +49,7 @@ static const char *CatalogAddress (void)		// copy it at once: settings.txt's tex
 	const char *pURL = CRMSettings::Get ()->GetString ("catalog");
 	return pURL != 0 && *pURL != '\0' ? pURL : DefaultCatalog;
 }
-static const char KeysFolder[] = "RETROMETAL/keys";	// a development card's test key (catalogkeys.h)
+static const char KeysFolder[] = RM_CATALOG_KEYS_DIR;	// a development card's test key (catalogkeys.h)
 static const unsigned AskMs = 5000;			// Enter again within it
 
 // The job: a check, or installs one after the other
@@ -658,7 +659,10 @@ void CKernel::DrawAbout (const TRMSurface &S, const TRMFont &F)
 	const char cSlot = CRMCatalog::LauncherSlot ();
 	m_AboutSlot.Format (cSlot != 0 ? "slot %c" : "the card's own", cSlot);
 	m_About.pSlot = m_AboutSlot;
-	m_About.pCatalog = m_CatalogURL.GetLength () > 0 ? (const char *) m_CatalogURL : 0;
+	// the address the catalog was taken from (the built-in ones are two), or the first one before it is read
+	std::string Shown (m_pCatalog != 0 && *m_pCatalog->GetURL () != '\0' ? m_pCatalog->GetURL () : (const char *) m_CatalogURL);
+	m_AboutCatalog = Shown.substr (0, Shown.find (' ')).c_str ();
+	m_About.pCatalog = m_AboutCatalog.GetLength () > 0 ? (const char *) m_AboutCatalog : 0;
 	m_About.pClock = m_Clock[0] != '\0' ? m_Clock : 0;
 	m_About.pBoard = m_Board;
 	m_About.pVideo = m_Video;

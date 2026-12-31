@@ -327,16 +327,10 @@ boolean CRMCatalog::Delete (const char *pId)
 	return TRUE;
 }
 
-boolean CRMCatalog::Fetch (const char *pURL, u32 nMinSerial)
+// One address's catalog and signature downloaded and checked; rText: the catalog's bytes
+boolean CRMCatalog::FetchOne (const std::string &rURL, std::string &rText)
 {
-	m_Report.clear ();
-	m_Entries.clear ();
-	m_nSerial = 0;
-	m_nAPI = 0;
-	m_URL = pURL;
-	const u64 nStart = CTimer::GetClockTicks64 ();
-
-	std::string SigURL = m_URL;
+	std::string SigURL = rURL;
 	const size_t nDot = SigURL.rfind (".txt");
 	if (nDot == std::string::npos || nDot + 4 != SigURL.size ())
 	{
@@ -345,8 +339,9 @@ boolean CRMCatalog::Fetch (const char *pURL, u32 nMinSerial)
 	}
 	SigURL.replace (nDot, 4, ".sig");
 
-	std::string Text, Signature;
-	if (!m_pHTTPS->Get (pURL, SinkText, &Text))
+	std::string Signature;
+	rText.clear ();
+	if (!m_pHTTPS->Get (rURL.c_str (), SinkText, &rText))
 	{
 		Fail ("catalog_download(%s)", m_pHTTPS->GetReport ());
 		return FALSE;
@@ -356,13 +351,80 @@ boolean CRMCatalog::Fetch (const char *pURL, u32 nMinSerial)
 		Fail ("signature_download(%s)", m_pHTTPS->GetReport ());
 		return FALSE;
 	}
-	if (!Verify (Text, Signature))
+	return Verify (rText, Signature);	// Verify says why; a catalog that fails is not read
+}
+
+boolean CRMCatalog::Fetch (const char *pURLs, u32 nMinSerial)
+{
+	m_Report.clear ();
+	m_Entries.clear ();
+	m_nSerial = 0;
+	m_nAPI = 0;
+	m_URL.clear ();
+	const u64 nStart = CTimer::GetClockTicks64 ();
+
+	// every address asked, the highest serial taken (an address may serve an old catalog, validly signed);
+	// between equal serials the first one. An address that fails is left out
+	std::vector<std::string> URLs;
+	const std::string All (pURLs != 0 ? pURLs : "");
+	for (size_t nAt = 0; nAt < All.size (); )
 	{
-		return FALSE;			// Verify says why; the catalog is not read
+		size_t nEnd = All.find (' ', nAt);
+		if (nEnd == std::string::npos)
+		{
+			nEnd = All.size ();
+		}
+		if (nEnd > nAt)
+		{
+			URLs.push_back (All.substr (nAt, nEnd - nAt));
+		}
+		nAt = nEnd + 1;
 	}
-	if (!Parse (Text))
+
+	std::string BestText, Serials;
+	boolean bHave = FALSE;
+	u32 nBest = 0;
+	for (const std::string &rURL : URLs)
 	{
+		std::string Text;
+		m_Entries.clear ();
+		m_nSerial = 0;
+		m_nAPI = 0;
+		const boolean bOK = FetchOne (rURL, Text) && Parse (Text);
+		char Serial[16];
+		snprintf (Serial, sizeof Serial, "%u", m_nSerial);
+		Serials += (Serials.empty () ? "" : ",") + std::string (bOK ? Serial : "failed");
+		if (bOK && (!bHave || m_nSerial > nBest))
+		{
+			bHave = TRUE;
+			nBest = m_nSerial;
+			BestText.swap (Text);
+			m_URL = rURL;
+		}
+	}
+	if (URLs.empty ())
+	{
+		Fail ("url_not_txt");
+	}
+	if (!bHave)
+	{
+		m_Entries.clear ();		// m_Report: why each address failed
+		m_nSerial = 0;
+		m_nAPI = 0;
 		return FALSE;
+	}
+	if (m_nSerial != nBest || URLs.size () > 1)	// the members hold the last address's: the taken one read again
+	{
+		m_Entries.clear ();
+		m_nSerial = 0;
+		m_nAPI = 0;
+		const std::string Failed = m_Report;
+		m_Report.clear ();
+		if (!Parse (BestText))
+		{
+			return FALSE;
+		}
+		m_Report = Failed;
 	}
 	if (m_nSerial < nMinSerial)
 	{
@@ -371,11 +433,16 @@ boolean CRMCatalog::Fetch (const char *pURL, u32 nMinSerial)
 		return FALSE;
 	}
 
+	const std::string Failed = m_Report;	// the addresses left out, after the line
 	char Line[200];
 	snprintf (Line, sizeof Line, "signature=ok serial=%u api=%u entries=%u bytes=%u ms=%u", m_nSerial, m_nAPI,
-		  (unsigned) m_Entries.size (), (unsigned) Text.size (),
+		  (unsigned) m_Entries.size (), (unsigned) BestText.size (),
 		  (unsigned) ((CTimer::GetClockTicks64 () - nStart) / 1000));
 	m_Report = Line;
+	if (URLs.size () > 1)
+	{
+		m_Report += " serials=" + Serials + " from=" + m_URL;
+	}
 	for (const TEntry &rEntry : m_Entries)
 	{
 		m_Report += " " + rEntry.Id;
@@ -387,6 +454,10 @@ boolean CRMCatalog::Fetch (const char *pURL, u32 nMinSerial)
 	if (m_nAPI > API)
 	{
 		m_Report += " needs_newer_launcher";
+	}
+	if (!Failed.empty ())
+	{
+		m_Report += " left_out(" + Failed + ")";
 	}
 	CLogger::Get ()->Write (From, LogNotice, "%s", m_Report.c_str ());
 	return TRUE;
@@ -559,6 +630,39 @@ boolean CRMCatalog::Parse (const std::string &rText)
 			Zip.SHA256 = Words[2];
 			Zip.URL = Words[3];
 			pRelease->Zips.push_back (Zip);
+		}
+		else if (Key == "file")
+		{
+			// "<path> <size> <sha256> <address>": the path has no spaces
+			std::vector<std::string> Words;
+			for (size_t nWord = 0; nWord < Value.size (); )
+			{
+				const size_t nNext = Value.find (' ', nWord);
+				const size_t nStop = nNext == std::string::npos ? Value.size () : nNext;
+				if (nStop > nWord)
+				{
+					Words.push_back (Value.substr (nWord, nStop - nWord));
+				}
+				nWord = nStop + 1;
+			}
+			char *pEnd = 0;
+			TFile File;
+			if (Words.size () == 4)
+			{
+				File.nSize = strtoull (Words[1].c_str (), &pEnd, 10);
+			}
+			const std::string &rPath = Words.empty () ? Value : Words[0];
+			if (   Words.size () != 4 || pEnd == 0 || *pEnd != '\0' || Words[2].size () != 64
+			    || rPath.empty () || rPath[0] == '/' || rPath.find ("..") != std::string::npos
+			    || rPath.find_first_of ("\\:") != std::string::npos)
+			{
+				Fail ("bad_file_line_%u", nLine);
+				return FALSE;
+			}
+			File.Path = Words[0];
+			File.SHA256 = Words[2];
+			File.URL = Words[3];
+			pEntry->Files.push_back (File);
 		}
 		else if (Key == "notes" && pRelease != 0)	{ pRelease->Notes = Value; }
 		else if (Key == "keep")				{ pEntry->Keep.push_back (Value); }
@@ -735,6 +839,71 @@ boolean CRMCatalog::Install (const char *pId, const char *pChannel, unsigned nMo
 	m_Report += Line;
 	CLogger::Get ()->Write (From, LogNotice, "installed %s: %s", pId, m_Report.c_str ());
 	return TRUE;
+}
+
+unsigned CRMCatalog::FetchFiles (const char *pId, TFileStep *pStep, void *pParam)
+{
+	m_Report.clear ();
+	const TEntry *pEntry = Find (pId);
+	if (pEntry == 0)
+	{
+		return 0;
+	}
+	unsigned nMissing = 0, nGot = 0, nIndex = 0;
+	for (const TFile &rFile : pEntry->Files)
+	{
+		nMissing += Exists (rFile.Path) ? 0 : 1;
+	}
+	for (const TFile &rFile : pEntry->Files)
+	{
+		if (Exists (rFile.Path))
+		{
+			continue;
+		}
+		if (pStep != 0 && !(*pStep) (nIndex++, nMissing, rFile.Path.c_str (), pParam))
+		{
+			Fail ("stopped");
+			break;
+		}
+		const std::string Part = rFile.Path + ".part";
+		const size_t nSlash = rFile.Path.rfind ('/');
+		if (nSlash != std::string::npos)
+		{
+			MakeFolders (rFile.Path.substr (0, nSlash));
+		}
+		TFileSink Sink;
+		Sink.bWritten = TRUE;
+		if (f_open (&Sink.File, Full (Part).c_str (), FA_WRITE | FA_CREATE_ALWAYS) != FR_OK)
+		{
+			Fail ("create=%s", Part.c_str ());
+			break;
+		}
+		mbedtls_sha256_init (&Sink.SHA);
+		mbedtls_sha256_starts (&Sink.SHA, 0);
+		const boolean bGot = m_pHTTPS->Get (rFile.URL.c_str (), SinkFile, &Sink);
+		const boolean bClosed = f_close (&Sink.File) == FR_OK;
+		u8 Digest[32];
+		mbedtls_sha256_finish (&Sink.SHA, Digest);
+		mbedtls_sha256_free (&Sink.SHA);
+		const std::string Got = Hex (Digest, sizeof Digest);
+		const u64 nGotSize = m_pHTTPS->GetBytes ();
+		if (   !bGot || !bClosed || !Sink.bWritten || nGotSize != rFile.nSize
+		    || strcasecmp (Got.c_str (), rFile.SHA256.c_str ()) != 0)
+		{
+			f_unlink (Full (Part).c_str ());
+			Fail ("file_not_as_listed(%s size=%llu/%llu sha=%s)", rFile.Path.c_str (), (unsigned long long) nGotSize,
+			      (unsigned long long) rFile.nSize, Got.substr (0, 12).c_str ());
+			continue;			// the others may still be right
+		}
+		if (f_rename (Full (Part).c_str (), Full (rFile.Path).c_str ()) != FR_OK)
+		{
+			f_unlink (Full (Part).c_str ());
+			Fail ("rename=%s", rFile.Path.c_str ());
+			continue;
+		}
+		nGot++;
+	}
+	return nGot;
 }
 
 boolean CRMCatalog::InstallSlot (const std::string &rZip, const TRelease &rRelease, const std::string &rSHA, u64 nStart)

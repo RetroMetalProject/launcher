@@ -229,6 +229,7 @@ private:
 	CRMHTTPS		*m_pHTTPS;
 	CRMCatalog		*m_pCatalog;
 	CString			m_CatalogURL;	// settings.txt's catalog, or empty
+	CString			m_AboutCatalog;	// the one address ABOUT shows
 	boolean			m_bCatalogTried;	// the check at start, once a boot
 	boolean			m_bCatalogRead;		// a catalog checked and read
 	boolean			m_bCatalogUntrusted;	// the last check failed its signature: the notice

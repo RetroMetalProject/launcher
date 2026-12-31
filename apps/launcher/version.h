@@ -7,6 +7,6 @@
 #ifndef RM_LAUNCHER_VERSION_H
 #define RM_LAUNCHER_VERSION_H
 
-#define LAUNCHER_VERSION	"0.9.0.6 beta"
+#define LAUNCHER_VERSION	"0.9.0.7 beta"
 
 #endif

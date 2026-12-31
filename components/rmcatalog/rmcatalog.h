@@ -41,6 +41,14 @@ public:
 		std::vector<TZip> Zips;
 	};
 
+	struct TFile			// a file the app itself fetches when the card lacks it (catalog-format.md)
+	{
+		std::string Path;		// on the card: "PSX/BIOS/scph5501.bin"
+		u64 nSize;
+		std::string SHA256;
+		std::string URL;
+	};
+
 	struct TEntry
 	{
 		std::string Id;
@@ -51,6 +59,7 @@ public:
 		std::string Source;
 		std::vector<std::string> Keep;
 		std::vector<TRelease> Releases;
+		std::vector<TFile> Files;
 	};
 
 	static const unsigned API = 1;		// the platform contract this code follows
@@ -76,9 +85,11 @@ public:
 	// the app keeps elsewhere on the card stays. Not the launcher. FALSE if APPS/<id> isn't there or can't be renamed
 	static boolean Delete (const char *pId);
 
-	// Downloads pURL (".../catalog.txt") and its signature (the same address with ".sig"), checks it, reads it. A serial
-	// below nMinSerial is refused (an old catalog replayed)
-	boolean Fetch (const char *pURL, u32 nMinSerial = 0);
+	// Downloads pURLs (".../catalog.txt"; several, with spaces between) and each one's signature (the same
+	// address with ".sig"), checks them, reads the one with the highest serial (the first, between equals); an address
+	// that fails is left out. A serial below nMinSerial is refused (an old catalog replayed)
+	boolean Fetch (const char *pURLs, u32 nMinSerial = 0);
+	const char *GetURL (void) const				{ return m_URL.c_str (); }	// the address taken
 
 	u32 GetSerial (void) const				{ return m_nSerial; }
 	unsigned GetAPI (void) const				{ return m_nAPI; }
@@ -90,12 +101,19 @@ public:
 	// launcher.txt names that slot: the next boot runs it (the root's launcher stays as it is)
 	boolean Install (const char *pId, const char *pChannel, unsigned nModel);
 
+	// The entry's `file` lines: each one the card lacks downloaded beside its place (".part"), its size and SHA-256
+	// checked, then renamed into place. pStep, if given, is called before each download (its index, how many, the
+	// path) and may stop it (FALSE). Returns how many arrived; GetReport says what failed
+	typedef boolean TFileStep (unsigned nIndex, unsigned nCount, const char *pPath, void *pParam);
+	unsigned FetchFiles (const char *pId, TFileStep *pStep = 0, void *pParam = 0);
+
 	// The slot launcher.txt names: 'A', 'B', or 0 (none: the root's launcher boots)
 	static char LauncherSlot (void);
 
 	const char *GetReport (void) const			{ return m_Report.c_str (); }
 
 private:
+	boolean FetchOne (const std::string &rURL, std::string &rText);
 	boolean Parse (const std::string &rText);
 	boolean InstallSlot (const std::string &rZip, const TRelease &rRelease, const std::string &rSHA, u64 nStart);
 	boolean Verify (const std::string &rText, const std::string &rSignature);

@@ -1,6 +1,6 @@
 # Licences
 
-The RETROMETAL launcher 0.9.0.6 beta, build bfa98df8. Everything here not listed below is the launcher's own:
+The RETROMETAL launcher 0.9.0.7 beta, build 6cecb678. Everything here not listed below is the launcher's own:
 **GPL-3.0-or-later**, Copyright (c) 2026 David Crespo Tascón (`COPYING`).
 
 | Path | Licence | Notes |

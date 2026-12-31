@@ -899,6 +899,14 @@ static void AreaCoefficients (unsigned nSrc, unsigned nDst, int *pC)
 		const int c = (nNum * 256 / 16 + (int) nSrc / 2) / (int) nSrc;
 		pC[i] = c < 0 ? 0 : c > 255 ? 255 : c;
 	}
+	// a coefficient holds 255 at most, so a pixel lying within one source pixel sums to 255 of 256, and the phases
+	// that mix two summed to 256: a flat colour rippled by a level. Every phase (i and 23 - i, the two inner taps; the outer
+	// ones are 0 going up) sums to 255
+	for (unsigned i = 8; i < 12; i++)
+	{
+		const int nOver = pC[i] + pC[23 - i] - 255;
+		if (nOver > 0) pC[23 - i] -= nOver;
+	}
 }
 
 static u32 PPFWord (unsigned nSrc, unsigned nDst, boolean bNearest)	// vc4_write_ppf for channel 0, the source at 0
@@ -952,9 +960,11 @@ static const u32 s_NearestKernel[11] =		// Linux's nearest_neighbour_kernel, VC4
 static struct
 {
 	boolean bOn, bSeen;
-	boolean bArea;			// AREA's two kernels (across at 4060, down at 4072), else the nearest one at 4072
+	boolean bArea;			// AREA's two kernels (across at 4060, down at 4072), else one for both at 4072
+	CRMVideo::TPlaneKernel Kernel;
 	u32 KernelH[11], KernelV[11];	// as written into the list memory
 	u32 nSrc, nXY, nSize, nH, nV;
+	u32 nPlaneSrc, nSrcWas, nHWas, nVWas;	// the firmware's own source size; the words before the last ResizeHVSScale
 	u32 nPtr0;			// page 0's bus address (the plane's word 5, PTR0)
 	unsigned nPageBytes, nPage;
 	unsigned Lists[4], nLists;
@@ -985,13 +995,11 @@ static u32 HSScale (unsigned nSrc, unsigned nDst)	// the scale word: src / dst r
 	return 0x40000000U | ((nScale & 0x1FFFF) << 8) | (u32) (-32 & 0x7F);
 }
 
-void CRMVideo::SetHVSScale (unsigned nSrcWidth, unsigned nSrcHeight, unsigned nX, unsigned nY, unsigned nDstWidth,
-			     unsigned nDstHeight, const void *pPage0, unsigned nPageBytes, boolean bArea)
+static void HSWords (unsigned nSrcWidth, unsigned nSrcHeight, unsigned nX, unsigned nY, unsigned nDstWidth, unsigned nDstHeight,
+		     CRMVideo::TPlaneKernel Kernel)	// the plane's words and its kernels, not written yet
 {
-	s_HS.bOn = FALSE;
-	s_HS.nPtr0 = BUS_ADDRESS ((u32) (uintptr) pPage0);	// as the firmware writes it (its uncached alias)
-	s_HS.nPageBytes = nPageBytes;
-	s_HS.nPage = 0;
+	const boolean bArea = Kernel == CRMVideo::PlaneArea;
+	s_HS.Kernel = Kernel;
 	s_HS.nSrc = (nSrcHeight << 16) | nSrcWidth;
 #if RASPPI == 3
 	s_HS.nXY = 0xFF000000U | (nY << 12) | nX;	// opaque, as the firmware writes it
@@ -1017,16 +1025,55 @@ void CRMVideo::SetHVSScale (unsigned nSrcWidth, unsigned nSrcHeight, unsigned nX
 		s_HS.nV &= ~0x40000000U;
 #endif
 	}
+	else if (Kernel == CRMVideo::PlaneChosen)	// HW 2X in its place: the firmware's scaling_kernel=0, with AGC as it has it
+	{
+		static const int Mitchell[16] = {0, -2, -6, -8, -10, -8, -3, 2, 18, 50, 82, 119, 155, 187, 213, 227};
+		PackKernel (Mitchell, s_HS.KernelV);
+		s_HS.nH = PPFWord (nSrcWidth, nDstWidth, FALSE);
+		s_HS.nV = PPFWord (nSrcHeight, nDstHeight, FALSE);
+	}
 	else
 	{
 		memcpy (s_HS.KernelV, s_NearestKernel, sizeof s_HS.KernelV);
 		s_HS.nH = HSScale (nSrcWidth, nDstWidth);
 		s_HS.nV = HSScale (nSrcHeight, nDstHeight);
 	}
+}
+
+void CRMVideo::SetHVSScale (unsigned nSrcWidth, unsigned nSrcHeight, unsigned nX, unsigned nY, unsigned nDstWidth,
+			     unsigned nDstHeight, const void *pPage0, unsigned nPageBytes, TPlaneKernel Kernel)
+{
+	s_HS.bOn = FALSE;
+	s_HS.nPtr0 = BUS_ADDRESS ((u32) (uintptr) pPage0);	// as the firmware writes it (its uncached alias)
+	s_HS.nPageBytes = nPageBytes;
+	s_HS.nPage = 0;
+	s_HS.nPlaneSrc = (nSrcHeight << 16) | nSrcWidth;
+	HSWords (nSrcWidth, nSrcHeight, nX, nY, nDstWidth, nDstHeight, Kernel);
+	s_HS.nSrcWas = s_HS.nSrc;
+	s_HS.nHWas = s_HS.nH;
+	s_HS.nVWas = s_HS.nV;
 	s_HS.nLists = 0;
 	s_HS.bSeen = FALSE;
 	HSKernels (TRUE);
 	s_HS.bOn = TRUE;
+}
+
+void CRMVideo::ResizeHVSScale (unsigned nSrcWidth, unsigned nSrcHeight, unsigned nX, unsigned nY, unsigned nDstWidth,
+				unsigned nDstHeight)
+{
+	if (!s_HS.bOn)
+	{
+		return;
+	}
+	s_HS.nSrcWas = s_HS.nSrc;
+	s_HS.nHWas = s_HS.nH;
+	s_HS.nVWas = s_HS.nV;
+	HSWords (nSrcWidth, nSrcHeight, nX, nY, nDstWidth, nDstHeight, s_HS.Kernel);
+}
+
+static boolean HSSource (u32 nSize)		// our plane by its source size: the firmware's, ours, ours before a resize
+{
+	return nSize == s_HS.nPlaneSrc || nSize == s_HS.nSrc || nSize == s_HS.nSrcWas;
 }
 
 void CRMVideo::FlipHVSScale (unsigned nPage)
@@ -1076,9 +1123,9 @@ void CRMVideo::FixHVSScale (void)
 				break;
 			}
 			const u32 nKernel = HSWord (p + HS_KERNEL);
-			if (   nWords == HS_WORDS && (HSWord (p + HS_POS2) & 0x0FFF0FFF) == s_HS.nSrc
-			    && ((HSWord (p + HS_HPPF) & 0x40000000U) || HSWord (p + HS_HPPF) == s_HS.nH)	// the firmware's (AGC) or ours
-			    && ((HSWord (p + HS_VPPF) & 0x40000000U) || HSWord (p + HS_VPPF) == s_HS.nV)
+			if (   nWords == HS_WORDS && HSSource (HSWord (p + HS_POS2) & 0x0FFF0FFF)
+			    && ((HSWord (p + HS_HPPF) & 0x40000000U) || HSWord (p + HS_HPPF) == s_HS.nH || HSWord (p + HS_HPPF) == s_HS.nHWas)	// the firmware's (AGC) or ours
+			    && ((HSWord (p + HS_VPPF) & 0x40000000U) || HSWord (p + HS_VPPF) == s_HS.nV || HSWord (p + HS_VPPF) == s_HS.nVWas)
 			    && (   nKernel == HVS_FIRMWARE_KERNEL || nKernel == nOurs
 				|| nKernel == (0x80000000U | HVS_AREA_H_AT)))	// INTEGER's or AREA's before
 			{
@@ -1089,6 +1136,10 @@ void CRMVideo::FixHVSScale (void)
 				if (HSWord (p + HS_PTR0) != nPtr)	write32 (a + 4 * HS_PTR0, nPtr);
 				if (HSWord (p + 1) != s_HS.nXY)		write32 (a + 4 * 1, s_HS.nXY);
 				if (HSWord (p + HS_POS1) != s_HS.nSize)	write32 (a + 4 * HS_POS1, s_HS.nSize);
+				if ((HSWord (p + HS_POS2) & 0x0FFF0FFF) != s_HS.nSrc)	// a resized picture
+				{
+					write32 (a + 4 * HS_POS2, (HSWord (p + HS_POS2) & ~0x0FFF0FFFU) | s_HS.nSrc);
+				}
 				if (HSWord (p + HS_HPPF) != s_HS.nH)	write32 (a + 4 * HS_HPPF, s_HS.nH);
 				if (HSWord (p + HS_VPPF) != s_HS.nV)	write32 (a + 4 * HS_VPPF, s_HS.nV);
 				if (nKernel != nOursH)			write32 (a + 4 * HS_KERNEL, nOursH);	// across
@@ -1710,6 +1761,14 @@ static u32 PPFWordExact (unsigned nSrc, unsigned nDst)
 	return 0x80000000U | 0x40000000U | ((nScale & 0x1FFFF) << 8) | (u32) (-32 & 0x7F);
 }
 
+// The planes' byte order: 2, blue first in memory (0xAARRGGBB words), ours; 3, red first (a GPU's R8G8B8A8 image)
+static u32 s_nPlaneOrder = 2;
+
+void CRMVideo::SetPlaneRedFirst (boolean bRedFirst)
+{
+	s_nPlaneOrder = bRedFirst ? 3 : 2;
+}
+
 boolean CRMVideo::SetPlane32 (unsigned nSlot, const u32 *pFrame, unsigned nPitchBytes, unsigned nWidth, unsigned nHeight,
 			      unsigned nOutWidth, unsigned nOutHeight, unsigned nOutX, unsigned nOutY, TPlaneKernel Kernel)
 {
@@ -1742,7 +1801,7 @@ boolean CRMVideo::SetPlane32 (unsigned nSlot, const u32 *pFrame, unsigned nPitch
 	const u32 nCtl0 = s_FirmwareEntry[0] & ~((0x3FU << 24) | (3U << 13) | (0x3FU << 5) | 0x1FU);	// size, order, SCL0/1, format
 	if (!bScaled)
 	{
-		write32 (L + 0, nCtl0 | (8U << 24) | (2U << 13) | 7U);
+		write32 (L + 0, nCtl0 | (8U << 24) | (s_nPlaneOrder << 13) | 7U);
 		write32 (L + 4, s_FirmwareEntry[1]);
 		write32 (L + 8, (s_FirmwareEntry[2] & ~(3U << 30)) | (1U << 30));	// alpha fixed: the pixels' own ignored
 		write32 (L + 12, ((nHeight - 1) << 16) | (nWidth - 1));
@@ -1783,7 +1842,7 @@ boolean CRMVideo::SetPlane32 (unsigned nSlot, const u32 *pFrame, unsigned nPitch
 		nKernel = AREA_H_AT;
 		nKernelV = AREA_V_AT;
 	}
-	write32 (L + 0, (nCtl0 & ~(1U << 15)) | (17U << 24) | (2U << 13) | 7U);	// not unity; SCL0, SCL1 0: H PPF, V PPF
+	write32 (L + 0, (nCtl0 & ~(1U << 15)) | (17U << 24) | (s_nPlaneOrder << 13) | 7U);	// not unity; SCL0, SCL1 0: H PPF, V PPF
 	// POS0: the place (SCALER6_POS0's x 12:0 and y 28:16, as Linux's vc6_plane_mode_set; 0, 0 before)
 	write32 (L + 4, (s_FirmwareEntry[1] & ~((0x1FFFU << 16) | 0x1FFFU)) | (nOutY << 16) | nOutX);
 	write32 (L + 8, (s_FirmwareEntry[2] & ~(3U << 30)) | (1U << 30));
