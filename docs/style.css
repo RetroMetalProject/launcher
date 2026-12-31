@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
      Copyright (c) 2026 David Crespo Tascón
-   The RetroMetal guide: the launcher's colours (rmlook's, as MetalNext's guide), its three upright stripes
-   (apps/launcher/ui.cpp: raspberry, metal, cyan) in place of MetalNext's four Spectrum stripes */
+   The RetroMetal guide: the launcher's colours (rmlook's, as MetalNext's guide), its RMP icon
+   (apps/launcher/art/) in place of MetalNext's four Spectrum stripes */
 :root {
   --back: #131518;
   --band: #181b1f;
@@ -39,7 +39,7 @@ kbd {
   color: var(--head-text);
 }
 
-/* The bar across the top, as the outer screen's, with the four stripes at its right */
+/* The bar across the top, as the outer screen's, with the icon at its right */
 .bar {
   position: sticky;
   top: 0;
@@ -56,19 +56,13 @@ kbd {
 .bar .lang { margin-left: auto; font: .95rem var(--mono); position: relative; z-index: 1; }
 .bar .lang a { color: var(--dim); text-decoration: none; padding: .1rem .4rem; }
 .bar .lang a.on { color: var(--head-text); border-bottom: 3px solid var(--cyan); }
-.stripes {
-  width: 6rem;
-  height: 2.6rem;
-  margin: -.55rem -1rem -.55rem 0;
-  flex: none;
-  background: linear-gradient(90deg, var(--raspberry) 0 33.3%, var(--metal) 33.3% 66.6%, var(--cyan) 66.6% 100%);
-}
+.bar .icon { width: 2.3rem; height: 2.2rem; margin: -.4rem 0; flex: none; }
 
 main { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-.title { text-align: center; font: 700 clamp(2rem, 7vw, 3.4rem)/1.1 var(--mono); color: var(--head-text); letter-spacing: .06em;
+.title { text-align: center; font: 700 clamp(1.5rem, 6vw, 3rem)/1.1 var(--mono); color: var(--head-text); letter-spacing: .06em;
          margin: 1.2rem 0 .4rem; border: 0; }
-.title::after { content: ""; display: inline-block; width: 1.3em; height: .8em; margin-left: .35em; vertical-align: -.02em;
-                background: linear-gradient(90deg, var(--raspberry) 0 33.3%, var(--metal) 33.3% 66.6%, var(--cyan) 66.6% 100%); }
+.logo { text-align: center; margin: 1rem 0 0; }
+.logo img { width: 8rem; height: auto; }
 .lead { text-align: center; color: var(--dim); margin: 0 0 1.5rem; }
 
 h1, h2, h3 { font-family: var(--mono); color: var(--head-text); line-height: 1.25; }
@@ -105,7 +99,7 @@ footer { border-top: 1px solid var(--edge); margin-top: 3rem; padding-top: 1rem;
 
 @media (max-width: 30rem) {
   body { font-size: 16px; }
-  .stripes { width: 5rem; }
+  .bar .name { font-size: 1rem; }
 }
 
 /* Written sections: steps, key tables, folder trees */

@@ -44,6 +44,13 @@ jobs:
           tar xf toolchain.tar.xz
           rm toolchain.tar.xz
 
+      - name: Pillow 12.1.1 for the logo, checked
+        run: |
+          python3 -m venv ../venv
+          echo "pillow==12.1.1 --hash=sha256:aee2810642b2898bb187ced9b349e95d2a7272930796e022efaf12e99dccd293 --hash=sha256:7aac39bcf8d4770d089588a2e1dd111cbaa42df5a94be3114222057d68336bd0" > ../pillow.txt
+          ../venv/bin/pip install --no-deps --only-binary :all: --require-hashes -r ../pillow.txt
+          echo "$GITHUB_WORKSPACE/../venv/bin" >> "$GITHUB_PATH"
+
       - name: Build
         run: ./build.sh
 
@@ -70,10 +77,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
-            echo "RETROMETAL launcher 0.9.0.7 beta (build 6cecb678), built by GitHub Actions from this tag with ./build.sh and release.py."
+            echo "RMP launcher 0.9.0.8 beta (build 24adf021), built by GitHub Actions from this tag with ./build.sh and release.py."
             echo
             echo "One zip for the Raspberry Pi 3, 4 and 5, as the catalog offers it. SHA256SUMS lists its SHA-256."
             echo
-            echo "retrometal-card-0.9.0.7-beta.zip: a starter card for a new micro SD card: format it FAT32, unzip this onto it (its README.txt says the rest)."
+            echo "retrometal-card-0.9.0.8-beta.zip: a starter card for a new micro SD card: format it FAT32, unzip this onto it (its README.txt says the rest)."
           } > ../notes.md
-          gh release create "$GITHUB_REF_NAME" out/release/* --title "RETROMETAL launcher 0.9.0.7 beta (build 6cecb678)" --notes-file ../notes.md
+          gh release create "$GITHUB_REF_NAME" out/release/* --title "RMP launcher 0.9.0.8 beta (build 24adf021)" --notes-file ../notes.md

@@ -352,12 +352,12 @@ void CKernel::CatalogSnapshot (void)
 	}
 	if (nUpdates + nNew == 0)
 	{
-		m_CatWhere = "RETROMETAL   up to date";
+		m_CatWhere = "RMP   up to date";
 		m_CatNews = "";
 	}
 	else
 	{
-		m_CatWhere.Format ("RETROMETAL   %u UPDATE%s   %u NEW", nUpdates, nUpdates == 1 ? "" : "S", nNew);
+		m_CatWhere.Format ("RMP   %u UPDATE%s   %u NEW", nUpdates, nUpdates == 1 ? "" : "S", nNew);
 		m_CatNews.Format ("%u UPDATE%s AND %u NEW APP%s IN CATALOG", nUpdates, nUpdates == 1 ? "" : "S", nNew,
 				  nNew == 1 ? "" : "S");
 	}
@@ -617,32 +617,32 @@ void CKernel::DrawCatalog (const TRMSurface &S, const TRMFont &F)
 	m_Cat.pWhere = m_CatWhere;
 	if (m_CatalogURL.GetLength () == 0)
 	{
-		m_Cat.pWhere = "RETROMETAL";
+		m_Cat.pWhere = "RMP";
 		m_Cat.pEmpty = "No catalog address yet (settings.txt: catalog).";
 	}
 	else if (m_Job.bRunning)
 	{
-		m_Cat.pWhere = "RETROMETAL   checking...";
+		m_Cat.pWhere = "RMP   checking...";
 		if (!m_bCatalogRead) m_Cat.pEmpty = "Checking the catalog...";
 	}
 	else if (m_CatFailed.GetLength () > 0 && !m_bCatalogRead)
 	{
-		m_Cat.pWhere = "RETROMETAL";
+		m_Cat.pWhere = "RMP";
 		m_Cat.pEmpty = m_CatFailed;
 	}
 	else if (!m_Net.IsRunning () && !m_bCatalogRead)
 	{
-		m_Cat.pWhere = "RETROMETAL";
+		m_Cat.pWhere = "RMP";
 		m_Cat.pEmpty = "No network: plug in a cable, or JOIN a Wi-Fi network in NETWORK.";
 	}
 	else if (!m_bCatalogRead)
 	{
-		m_Cat.pWhere = "RETROMETAL";
+		m_Cat.pWhere = "RMP";
 		m_Cat.pEmpty = "Not checked yet: R to check.";
 	}
 	else if (m_CatApps.empty ())
 	{
-		m_Cat.pWhere = "RETROMETAL";
+		m_Cat.pWhere = "RMP";
 		m_Cat.pEmpty = CATALOG_EMPTY_TEXT;		// a catalog with no entries (the first one published)
 	}
 	if (m_CatFailed.GetLength () > 0 && m_bCatalogRead && m_Model.pMessage == 0)

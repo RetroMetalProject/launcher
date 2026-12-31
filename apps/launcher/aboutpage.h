@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 David Crespo Tascón
 //
-// aboutpage: the launcher's ABOUT section: RETROMETAL in big letters with the launcher's
-// decoration, the full name (Retro Metal Project), the build, a few lines about the project, as the emulators' ABOUT
-// (components/emu_platform). Drafts: `tools/rpi draft launcher --define LAUNCHER_CATALOG`.
+// aboutpage: the launcher's ABOUT section: the RMP logo and RETRO METAL PROJECT in big letters, the build, a few lines about
+// the project, as the emulators' ABOUT (components/emu_platform). Drafts: `tools/rpi draft launcher --define LAUNCHER_CATALOG`.
 #ifndef RM_LAUNCHER_ABOUTPAGE_H
 #define RM_LAUNCHER_ABOUTPAGE_H
 

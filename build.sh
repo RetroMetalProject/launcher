@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 David Crespo Tascón
 #
-# Builds RETROMETAL launcher's three kernels from this source, for the Raspberry Pi 3 family (kernel8.img), the Pi 4 family
+# Builds RMP launcher's three kernels from this source, for the Raspberry Pi 3 family (kernel8.img), the Pi 4 family
 # (kernel8-rpi4.img) and the Pi 5 family (kernel_2712.img), and the Pi 4's armstub (armstub8-rpi4.bin, Circle's
 # boot/armstub), into out/:
 #   1. the Circle files that patches/circle changes, copied and patched into build/circle-patched/;
 #   2. for each model, circle-stdlib assembled from the submodules in third_party/ (circle-stdlib, with circle,
 #      circle-newlib and Circle's hostap in their places) in a copy of its own, build/rpi<model>/circle-stdlib,
 #      configured and built there (newlib's archives in a fixed order, mk/newlib-objs.awk);
-#   3. for each model, RETROMETAL launcher itself (apps/launcher), with the build ID in BUILD_ID;
+#   3. for each model, RMP launcher itself (apps/launcher), with the build ID in BUILD_ID;
 #   4. the armstub, in the Pi 4's copy.
 # Needs the Arm GNU Toolchain 15.2.Rel1 for aarch64-none-elf (TOOLCHAIN, below), make, patch and python3, and the
 # submodules (README.md, "Building"). The files don't depend on the folder they are built in: with the same toolchain
@@ -51,7 +51,7 @@ done
 #    tree, for one model at a time), the copy's paths mapped to third_party/circle-stdlib/... so the kernel doesn't
 #    depend on the folder; newlib's documentation, which needs makeinfo, skipped. The Pi 3 family's Circle with
 #    USE_USB_FIQ: its USB controller served by the FIQ, so keyboards and pads aren't lost to late interrupts (Circle
-#    issue #756); a tree configured otherwise is made again. Then RETROMETAL launcher for that model (its objects cleaned first:
+#    issue #756); a tree configured otherwise is made again. Then RMP launcher for that model (its objects cleaned first:
 #    the other model's).
 DIST=$ROOT/out
 rm -rf "$DIST"

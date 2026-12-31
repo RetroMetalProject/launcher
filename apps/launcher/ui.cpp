@@ -6,12 +6,47 @@
 
 #include <stdio.h>
 
-// RetroMetal's decoration (upright stripes): raspberry, metal, the look's cyan
-static const rmlook_deco_t s_Deco = {RMLOOK_DECO_VERTICAL, 3, {RMLOOK_RGB (0xC5, 0x1A, 0x4A), RMLOOK_RGB (0x9A, 0xA4, 0xAF),
-							      RMLOOK_RGB (0x1F, 0xB8, 0xE8)}};
+// The logos, made at build time (art/logo.mk): the icon at the right end of every band, the
+// chrome one on ABOUT; NTSC's composite pixels and PAL's have their own widths
+#include "rmpicon.h"
+#include "rmpiconpal.h"
+#include "rmplogo.h"
+#include "rmplogopal.h"
+
+static const int nIcons = (int) (sizeof rmpicon / sizeof rmpicon[0]);
+static const int nLogos = (int) (sizeof rmplogo / sizeof rmplogo[0]);
+static const int nIconsHD = nIcons - (int) (sizeof rmpiconpal / sizeof rmpiconpal[0]);	// PAL's have no HDMI sizes
+static const int nLogosHD = nLogos - (int) (sizeof rmplogopal / sizeof rmplogopal[0]);
+static_assert (nIconsHD == 2 && nLogosHD == 1, "art/logo.mk's sizes");
+static rmlook_icon_t s_Icons[nIcons], s_Logos[nLogos];
+static rmlook_deco_t s_Deco = {RMLOOK_DECO_ICON, 0, {0}, s_Icons};
+
+void UiSetPAL (bool bPAL)
+{
+	auto Pick = [] (rmlook_icon_t *pOut, const auto &rFrom)
+	{
+		for (const auto &P : rFrom) *pOut++ = {P.nWidth, P.nHeight, P.pPixels};
+	};
+	Pick (s_Icons, rmpicon);
+	Pick (s_Logos, rmplogo);
+	if (bPAL)
+	{
+		Pick (s_Icons + nIconsHD, rmpiconpal);
+		Pick (s_Logos + nLogosHD, rmplogopal);
+	}
+	s_Deco.count = nIcons;
+}
+
 const rmlook_deco_t *UiDeco (void)
 {
+	if (s_Deco.count == 0) UiSetPAL (false);
 	return &s_Deco;
+}
+
+const rmlook_icon_t &UiLogo (const TRMLook &L)
+{
+	UiDeco ();
+	return s_Logos[!L.bComposite ? 0 : L.S.nHeight < 400 ? 1 : 2];		// art/logo.mk's order
 }
 
 static const char *s_pVideo;		// the band's, for the footer's right (the look's footer shows the video)
@@ -19,7 +54,7 @@ static const char *s_pVideo;		// the band's, for the footer's right (the look's 
 TRMLook UiLook (const TRMSurface &rSurface, const TRMFont &rFont)
 {
 	const bool bHDMI = rSurface.nWidth >= 1280;
-	TRMLook L = RMLookLayout (rSurface, !bHDMI, false, false, "RETROMETAL", &s_Deco);
+	TRMLook L = RMLookLayout (rSurface, !bHDMI, false, false, UiName, UiDeco ());
 	if (!bHDMI)				// the launcher's own safe area already: no margins of the look's
 	{
 		const bool bTall = rSurface.nHeight >= 400;
@@ -56,7 +91,7 @@ TUiLayout UiLayout (const TRMSurface &rSurface, const TRMFont &rFont)
 void UiDrawBand (const TRMSurface &S, const TRMFont &F, const TRMFont &Strong, const TUiLayout &L,
 		 const TUiBand &B)
 {
-	// the look's header: RASPMETAL, the pages, the decoration; the clock (and APPS' order) left of the decoration
+	// the look's header: LAUNCHER, the pages, the decoration; the clock (and APPS' order) left of the decoration
 	(void) Strong, (void) L;
 	// CATALOG second, ABOUT last; INPUT; FILES
 	static const char *const LookPages[] = {"APPS", "CATALOG", "FILES", "INPUT", "NETWORK", "SETTINGS", "ABOUT"};
@@ -68,7 +103,7 @@ void UiDrawBand (const TRMSurface &S, const TRMFont &F, const TRMFont &Strong, c
 	int xr = S.nWidth - RMLookC (K, 2, 16) - RMLookDecoWidth (&s_Deco, K.nHead) - RMLookC (K, 6, 20);
 	const TRMFont &T = *K.pText;
 	const int ty = (K.nHead - T.nHeight) / 2;
-	int xEnd = K.nPad + RMTextWidth ("RETROMETAL", *K.pTitle) * K.nTitleScale + RMLookC (K, 16, 40);
+	int xEnd = K.nPad + RMTextWidth (UiName, *K.pTitle) * K.nTitleScale + RMLookC (K, 16, 40);
 	for (int i = 0; i < nPages; i++) xEnd += RMTextWidth (LookPages[i], T) + 2 * RMLookC (K, 4, 12) + RMLookC (K, 2, 6);
 	if (B.pClock != 0 && xr - RMTextWidth (B.pClock, T) > xEnd)
 	{

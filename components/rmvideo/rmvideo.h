@@ -313,6 +313,14 @@ public:
 
 	// After the settings are loaded: this boot's NTSC 4.43 or PAL60 written into the VEC (composite only)
 	static void ApplyAtBoot (void);
+
+	// composite's picture moved on the TV by its timing (one frame, one line longer or shorter), the whole signal,
+	// nothing drawn again: CRT H OFFSET, 2 samples a step (right +), and CRT V OFFSET, a TV line (down +), the card's cvbs_x
+	// and cvbs_y
+	static boolean HasCRTOffset (void);				// composite, on a board whose pixel valve is known
+	static void CentreAtBoot (void);				// the card's, once its settings are read
+	static int GetCRTOffset (boolean bVertical);
+	static void StepCRTOffset (boolean bVertical, int nDelta);	// moved by Poll, and saved a second after the last step
 	// Every app's V and I, in two
 	// steps. Choosing: V (a pad's Select alone) proposes the next mode of this boot's output, nothing
 	// changed yet ("PAL60 240p? Enter to switch", "HDMI 720p50? Enter to switch"); V, Right, PgDn the
@@ -380,6 +388,9 @@ private:
 
 	static boolean CmdVideo (int argc, char **argv, CString *pReply, void *pParam);
 	static boolean CmdVec (int argc, char **argv, CString *pReply, void *pParam);
+	static boolean MoveCRT (void);
+	static void PollCRT (void);
+	static boolean CmdPV (int argc, char **argv, CString *pReply, void *pParam);
 	static boolean CmdEDID (int argc, char **argv, CString *pReply, void *pParam);
 	static boolean CmdHVS (int argc, char **argv, CString *pReply, void *pParam);	// the Pi 4 and 5 families
 	static boolean CmdVSync (int argc, char **argv, CString *pReply, void *pParam);	// the firmware's wait timed

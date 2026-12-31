@@ -18,18 +18,34 @@ void LauncherDrawAbout (const TRMSurface &S, const TRMFont &F, const TLauncherAb
 	const TRMLook L = UiLook (S, F);
 	const TRMFont &T = *L.pText, &Small = *L.pSmall;
 
-	// the name in big letters, the decoration beside it
-	static const char Name[] = "RETROMETAL";
-	int y = Layout.nTop + RMLookC (L, 6, 36);
-	const int k = L.bComposite ? 2 : RMLookBig (L), tw = RMTextWidth (Name, *L.pTitle) * k, th = L.pTitle->nHeight * k;
-	const int gap = RMLookC (L, 8, 24), dw = RMLookDecoWidth (UiDeco (), th), nx = (S.nWidth - tw - gap - dw) / 2;
-	RMTextScaled (S, nx, y, Name, *L.pTitle, k, RMLookHeadText, RMLookBack);
-	RMLookDecorate (S, UiDeco (), nx + tw + gap + dw, y, th, RMLookBack);
-	y += th + RMLookC (L, 6, 24);
+	// the RMP logo and the full name in big letters: on HDMI the logo, 192 rows, over the name
+	// in a line; on a TV's frame the logo at the left, the name in three lines as high at its right
+	const rmlook_icon_t &Logo = UiLogo (L);
+	const TRMFont &Title = *L.pTitle;
+	auto Big = [&] (int x, int yText, const char *pText, int k)
+	{
+		RMTextScaled (S, x, yText, pText, Title, k, RMLookHeadText, RMLookBack);
+	};
+	int y = Layout.nTop + RMLookC (L, S.nHeight >= 400 ? 24 : 12, 30);
+	if (L.bComposite)
+	{
+		static const char *const Words[] = {"RETRO", "METAL", "PROJECT"};
+		const int k = 2, nGap = 3 * Title.nWidth, nStep = (Logo.height - Title.nHeight * k) / 2;
+		const int wText = RMTextWidth (Words[2], Title) * k, x = (S.nWidth - wText - nGap - Logo.width) / 2;
+		for (int i = 0; i < 3; i++) Big (x + Logo.width + nGap, y + i * nStep, Words[i], k);
+		RMLookPicture (S, x, y, Logo);
+		y += Logo.height + 8;
+	}
+	else
+	{
+		static const char Name[] = "RETRO METAL PROJECT";
+		const int k = RMLookBig (L);
+		RMLookPicture (S, (S.nWidth - Logo.width) / 2, y, Logo);
+		y += Logo.height + 20;
+		Big ((S.nWidth - RMTextWidth (Name, Title) * k) / 2, y, Name, k);
+		y += Title.nHeight * k + 24;
+	}
 
-	static const char Full[] = "Retro Metal Project";
-	RMText (S, (S.nWidth - RMTextWidth (Full, T)) / 2, y, Full, T, RMLookText, RMLookBack);
-	y += T.nHeight + RMLookC (L, 1, 8);
 	char Build[64];
 	snprintf (Build, sizeof Build, "launcher %s (build %s)%s%s", M.pVersion != 0 ? M.pVersion : "",
 		  M.pBuild != 0 ? M.pBuild : "", M.pSlot != 0 ? ", " : "", M.pSlot != 0 ? M.pSlot : "");
@@ -47,8 +63,8 @@ void LauncherDrawAbout (const TRMSurface &S, const TRMFont &F, const TLauncherAb
 	RMLookParagraph (L, y, w, "Raspberry Pi is a trademark of Raspberry Pi Ltd.", Small, RMLookDim);
 
 	// the board at the right (the video is the footer's)
-	if (M.pMessage != 0) RMLookStatusLine (L, Name, M.pMessage, RMLookFolder);
-	else RMLookStatusLine (L, Name, M.pBoard != 0 ? M.pBoard : "");
+	if (M.pMessage != 0) RMLookStatusLine (L, UiName, M.pMessage, RMLookFolder);
+	else RMLookStatusLine (L, UiName, M.pBoard != 0 ? M.pBoard : "");
 	static const char *const Keys[][2] = {{"Ctrl < >", "section"}};
 	UiDrawFooter (S, F, Layout, Keys, sizeof Keys / sizeof Keys[0], 0, 0);
 }

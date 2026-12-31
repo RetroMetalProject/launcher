@@ -1,10 +1,11 @@
 # Licences
 
-The RETROMETAL launcher 0.9.0.7 beta, build 6cecb678. Everything here not listed below is the launcher's own:
+The RMP launcher 0.9.0.8 beta, build 24adf021. Everything here not listed below is the launcher's own:
 **GPL-3.0-or-later**, Copyright (c) 2026 David Crespo Tascón (`COPYING`).
 
 | Path | Licence | Notes |
 |---|---|---|
+| `apps/launcher/art/rmp-logo.png`, `rmp-icon.png`, `rmp-icon-web.png` (and `build/art/rmp*.h`, made from them), `docs/images/rmp-logo.png`, `rmp-icon.png` | **Not under the GPL:** Copyright (c) 2026 David Crespo Tascón, all rights reserved | Retro Metal Project's logo and icon. They travel with the launcher's own copies, the program and this source; a modified version uses its own logo (GPLv3 §7(e)) |
 | `components/rmui/fonts/` | Public domain | Made by `tools/psf2c.py` from console-setup's Terminus Bold and VGA fonts ("All console fonts are public domain by nature") |
 | `components/rmnetui/web/*.woff2` | Public domain | The file server's page's web fonts, made by `tools/bitmap2woff.py` from the Terminus fonts above |
 | `components/rmnetui/qrcodegen.c`, `qrcodegen.h` | MIT | Project Nayuki's QR Code generator library (github.com/nayuki/QR-Code-generator, `v1.8.0`), unchanged; its notice in each file |

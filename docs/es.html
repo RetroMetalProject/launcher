@@ -12,14 +12,15 @@
 </head>
 <body>
 <header class="bar">
-  <a class="name" href="#top">RETROMETAL</a>
+  <a class="name" href="#top">RETRO METAL PROJECT</a>
   <span class="lang"><a href="en.html">English</a> <a class="on" href="es.html">Español</a></span>
-  <span class="stripes" aria-hidden="true"></span>
+  <img class="icon" src="images/rmp-icon.png" alt="" width="46" height="44">
 </header>
 
 <main id="top">
-<h1 class="title">RETROMETAL</h1>
-<p class="lead">Emuladores y juegos para la Raspberry Pi, sin Linux · launcher 0.9.0.7 beta</p>
+<p class="logo"><img src="images/rmp-logo.png" alt="RMP" width="192" height="192"></p>
+<h1 class="title">RETRO METAL PROJECT</h1>
+<p class="lead">Emuladores y juegos para la Raspberry Pi, sin Linux · launcher 0.9.0.8 beta</p>
 
 <nav class="toc">
 <ol>
@@ -123,7 +124,7 @@ otro, la pantalla dice «CONNECT TO HDMI0»: cambia el cable y pulsa cualquier t
 <p>Una tarjeta nueva todavía no tiene apps, así que el launcher se abre en <b>CATALOG</b>, con la primera app
 seleccionada. Antes necesita la red: enchufa un cable, o conéctate a tu Wi-Fi en NETWORK (sección 5).</p>
 <figure><img src="images/catalog-first.png" alt="CATALOG en una tarjeta nueva" width="1280" height="720">
-<figcaption>El primer arranque: CATALOG, con MetalNext seleccionado.</figcaption></figure>
+<figcaption>El primer arranque: CATALOG, con la primera app seleccionada.</figcaption></figure>
 
 <h3>4.2 Las secciones</h3>
 <p>El launcher tiene siete secciones en la parte de arriba: <b>APPS</b>, <b>CATALOG</b>, <b>FILES</b>, <b>INPUT</b>,
@@ -300,6 +301,7 @@ tarjeta, en <code>PADS</code>, para todos los mandos de ese modelo, y todas las 
   COMPOSITE: <kbd>←</kbd> <kbd>→</kbd> eligen, <kbd>Enter</kbd> la activa; la Pi se reinicia si cambia la
   salida</td></tr>
   <tr><td>VIDEO MODE</td><td>el modo (10.1)</td></tr>
+  <tr><td>CRT H OFFSET, CRT V OFFSET</td><td>solo en vídeo compuesto: mueven la imagen en la tele (10.2)</td></tr>
   <tr><td>CLOCK ZONE</td><td>tu zona horaria, como ZONE en NETWORK</td></tr>
   <tr><td>RESTART</td><td>reinicia la Pi: <kbd>Enter</kbd> y otra vez <kbd>Enter</kbd></td></tr>
 </table>
@@ -315,6 +317,14 @@ en un mando) lo conserva, para el launcher y todas las apps. <kbd>Esc</kbd>, cua
 al modo anterior, así que si la pantalla no puede mostrar el modo nuevo, a los 10 segundos todo vuelve a verse.</p>
 <figure><img src="images/video-keep.png" alt="¿Conservar este modo de vídeo?" width="1280" height="720">
 <figcaption>Tras el cambio: Enter lo conserva, con los segundos que quedan.</figcaption></figure>
+<h3>10.2 La posición de la imagen en un CRT</h3>
+<p>Cada tele muestra la imagen un poco más arriba, más abajo o hacia un lado. En vídeo compuesto, SETTINGS tiene dos filas
+para centrarla: <b>CRT H OFFSET</b> la mueve a izquierda y derecha, y <b>CRT V OFFSET</b>, arriba y abajo. <kbd>←</kbd>
+<kbd>→</kbd> mueven la imagen al momento, y la posición se guarda en la tarjeta.</p>
+<figure><img src="images/settings-crt.png" alt="SETTINGS en vídeo compuesto" width="960" height="720">
+<figcaption>SETTINGS en vídeo compuesto: la imagen, 4 pasos a la derecha y 3 líneas más arriba.</figcaption></figure>
+<p>Los emuladores tienen las mismas dos filas, y todos usan la misma posición. Un emulador sin actualizar no la tiene en
+cuenta: actualízalo en CATALOG.</p>
 
 <h2 id="about"><span class="n">11.</span> ABOUT</h2>
 <figure><img src="images/about.png" alt="ABOUT" width="1280" height="720">
@@ -334,6 +344,8 @@ al modo anterior, así que si la pantalla no puede mostrar el modo nuevo, a los 
   <tr><td>La imagen de la tele se desplaza o no tiene color</td><td>La tele necesita otro estándar: SETTINGS, VIDEO
   MODE, <kbd>←</kbd> <kbd>→</kbd> hasta NTSC (o PAL), <kbd>Enter</kbd> y luego <kbd>Enter</kbd> para conservarlo. Una
   imagen que se desplaza suele leerse lo bastante para llegar ahí.</td></tr>
+  <tr><td>La imagen está descentrada en un CRT, o se corta un borde</td><td>SETTINGS, CRT H OFFSET y CRT V OFFSET
+  (10.2).</td></tr>
   <tr><td>CATALOG dice «No network»</td><td>Enchufa un cable, o conéctate a tu Wi-Fi con JOIN en NETWORK (sección 5);
   luego <kbd>R</kbd> en CATALOG.</td></tr>
   <tr><td>«The catalog could not be downloaded»</td><td>La red no tiene internet, o el sitio no respondió:
@@ -369,7 +381,7 @@ dispositivos (Raspberry Pi Ltd; los árboles de dispositivos, compilados de Linu
 Wi-Fi (Cypress y Synaptics), cada uno con su licencia.</p>
 <p>Raspberry Pi es una marca de Raspberry Pi Ltd.</p>
 
-<footer>Guía de RetroMetal · launcher 0.9.0.7 beta · <a href="#top">Arriba</a></footer>
+<footer>Guía de RetroMetal · launcher 0.9.0.8 beta · <a href="#top">Arriba</a></footer>
 </main>
 </body>
 </html>

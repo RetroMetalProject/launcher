@@ -25,6 +25,7 @@
 #include "fonts/terminusbold16x8.h"
 #include "fonts/vga8x8.h"
 #include "ui.h"
+#include "rmpiconweb.h"		// the icon for the file server's page, made at build time (art/logo.mk)
 
 #ifndef RM_BUILD
 #define RM_BUILD "unknown"
@@ -160,6 +161,7 @@ CKernel::CKernel (void)
 	m_bShowLog (FALSE),
 	m_nBandRequest (0),
 	m_bSaveSettings (FALSE),
+	m_SetKind {},
 	m_SetAsk {},
 	m_nVideoPending (0),
 	m_StandardPending (RMVideoPAL),
@@ -209,15 +211,16 @@ boolean CKernel::Initialize (void)
 	{
 		return FALSE;
 	}
-	static const TFilesApp App = {"RETROMETAL", "RetroMetal", UiDeco (), 0, 0};	// the file server's page
+	static const TFilesApp App = {"RETRO METAL PROJECT", "Retro Metal Project", UiDeco (), 0, 0,
+				      rmpiconweb, sizeof rmpiconweb};	// the file server's page
 	CFilesServer::SetApp (App);
 
 	return TRUE;
 }
 
 // The frame for this boot's output (rmvideo; the card mounted, its settings read): HDMI 1280 x 720 in
-// Terminus Bold 20 x 10; composite the CVBS launcher's 424 x 240 in VGA 8 x 8 (PAL: 288 lines, the same
-// 240 rows with the bands carried into the border), or interlaced 480 (576) lines in Terminus Bold 8 x 16;
+// Terminus Bold 20 x 10; composite the CVBS launcher's 424 x 240 in VGA 8 x 8 (PAL: 288 lines, 40
+// more rows of page), or interlaced 480 (576) lines in Terminus Bold 8 x 16;
 // HDMI 480p or 576p as composite, the TV's frame, at either line count (IsTVFullLines).
 // The pages are drawn into the safe area; Redraw carries its edges into the margins
 boolean CKernel::StartScreen (void)
@@ -236,6 +239,7 @@ boolean CKernel::StartScreen (void)
 		// its pair (once interlaced). The text 72 samples from each edge, as at 480 (a CRT showed it whole there):
 		// 64 of margin and the pages' own cell
 		const boolean bPAL = CRMVideo::GetDisplayHz () == 50;	// this boot's timing (the encoder's; 576p)
+		UiSetPAL (bPAL);
 		const boolean bInterlaced = CRMVideo::IsTVFullLines ();	// composite's scan; HDMI SD
 		const unsigned nScale = bInterlaced ? 2 : 1;
 		nWidth = 720;
@@ -246,7 +250,7 @@ boolean CKernel::StartScreen (void)
 		if (CRMVideo::GetOutput () == RMVideoComposite)
 		{
 			m_nMarginX = 64;
-			m_nMarginY = (16 + (bPAL ? 24 : 0)) * nScale;
+			m_nMarginY = (bPAL ? 20 : 16) * nScale;		// as every app's (rmlook)
 		}
 		else		// HDMI 480p, 576p, a flat panel's 3.5 % a side: the text 24 samples
 		{		// from the sides (16 and the pages' cell), 16 or 20 lines from the edges, the page their height
@@ -333,6 +337,7 @@ TShutdownMode CKernel::Run (void)
 	}
 	m_Model.pVideo = m_Netm.pVideo = m_Set.pVideo = m_Video;	// formatted by StartScreen
 	CRMVideo::ApplyAtBoot ();			// NTSC 4.43, PAL60
+	CRMVideo::CentreAtBoot ();			// the card's cvbs_x, cvbs_y
 	ResetChoices ();				// SETTINGS' VIDEO and OUTPUT rows: what is set
 
 	if (bFiles)
@@ -976,20 +981,15 @@ void CKernel::KeyFiles (unsigned nKey, boolean *pbReboot)
 	const TRMSurface &F = m_Frame[m_nShown];
 	if (s_pHost == 0)
 	{
-		// this boot's output and File Commander's text size on it (F11, saved), the composite centring, the look's metal
+		// this boot's output and File Commander's text size on it (F11, saved), the look's metal
 		// palette: as emu_files.cpp (the launcher draws no 1080p)
-		TFMScreenSetup Setup = {FMOutput720, false, false, 0, 0, false};
+		TFMScreenSetup Setup = {FMOutput720, false, false, false};
 		if (CRMVideo::IsTVFrame ())	// composite, or HDMI 480p or 576p: the TV's frame
 		{
 			Setup.Output = FMOutputComposite;
 			Setup.bPAL = CRMVideo::GetDisplayHz () == 50;
 			Setup.bInterlaced = CRMVideo::IsTVFullLines ();
 			Setup.bHDMI = CRMVideo::GetOutput () != RMVideoComposite;
-			if (!Setup.bHDMI)	// the TV's centring is composite's
-			{
-				Setup.nPosX = atoi (CRMSettings::Get ()->GetString ("cvbs_x", "0"));
-				Setup.nPosY = atoi (CRMSettings::Get ()->GetString ("cvbs_y", "0"));
-			}
 		}
 		FMScreenSetLook (1);
 		FMScreenSetup (Setup, 0);
@@ -1081,7 +1081,8 @@ static const struct { const char *pName; unsigned nLines, nHz; } s_HDMIModes[] =
 };
 static const int HDMIModes = (int) (sizeof s_HDMIModes / sizeof s_HDMIModes[0]);
 
-enum { SetOutput, SetVideo, SetZone, SetRestart, SetRows };		// KEYBOARD moved to INPUT
+// KEYBOARD moved to INPUT; the CRT rows on composite only
+enum { SetOutput, SetVideo, SetCRTH, SetCRTV, SetZone, SetRestart, SetRows };
 #define RESTART_ASK_US		5000000
 #define RESTART_QUESTION	"Enter again: restart. Other key: no"
 
@@ -1238,34 +1239,51 @@ void CKernel::FillSettings (void)
 	{
 		m_SetAsk[SetRestart] = RESTART_QUESTION;
 	}
-	static const char *const Labels[SetRows] = {"VIDEO OUTPUT", "VIDEO MODE", "CLOCK ZONE", "RESTART"};	// OUTPUT, once VIDEO
-	static const bool bChanges[SetRows] = {true, true, true, false};
-	static const bool bGaps[SetRows] = {false, false, true, true};
+	// CRT H OFFSET, CRT V OFFSET: the picture moved at once, for every app
+	for (int i = 0; i < 2; i++)
+	{
+		const int n = CRMVideo::GetCRTOffset (i == 1);
+		static const char *const Where[2][2] = {{"left", "right"}, {"up", "down"}};
+		m_SetValue[SetCRTH + i].Format ("%s%d", n > 0 ? "+" : "", n);	// CString has no %+d
+		m_SetNote[SetCRTH + i] = "";
+		if (n != 0) m_SetNote[SetCRTH + i].Format ("%d %s", n < 0 ? -n : n, Where[i][n > 0 ? 1 : 0]);
+	}
+	// OUTPUT, once VIDEO
+	static const char *const Labels[SetRows] = {"VIDEO OUTPUT", "VIDEO MODE", "CRT H OFFSET", "CRT V OFFSET", "CLOCK ZONE", "RESTART"};
+	static const bool bChanges[SetRows] = {true, true, true, true, true, false};
+	static const bool bGaps[SetRows] = {false, false, true, false, true, true};
+	int nRows = 0;
 	for (int i = 0; i < SetRows; i++)
 	{
-		m_SetRows[i] = {Labels[i], m_SetValue[i], ((const char *) m_SetNote[i])[0] != '\0' ? (const char *) m_SetNote[i] : 0,
-				bChanges[i], bGaps[i]};
+		if ((i == SetCRTH || i == SetCRTV) && !CRMVideo::HasCRTOffset ()) continue;
+		m_SetKind[nRows] = i;
+		m_SetRows[nRows++] = {Labels[i], m_SetValue[i], ((const char *) m_SetNote[i])[0] != '\0' ? (const char *) m_SetNote[i] : 0,
+				      bChanges[i], bGaps[i]};
 	}
 	m_Set.pRows = m_SetRows;
-	m_Set.nRows = SetRows;
-	m_Set.pAsk = m_SetAsk[m_Set.nSelected];
+	m_Set.nRows = nRows;
+	m_Set.pAsk = m_SetAsk[m_SetKind[m_Set.nSelected]];
 	m_Set.pClock = m_Clock[0] != '\0' ? m_Clock : 0;
 	m_Set.pBoard = m_Board;
 }
 
 void CKernel::KeySettings (unsigned nKey, boolean *pbReboot)
 {
+	if (m_Set.nRows == 0)
+	{
+		FillSettings ();		// a key before the page is first drawn
+	}
 	const int nFrom = m_Set.nSelected;
-	if (m_nRestartAsk != 0 && !(nKey == RMKeyEnter && nFrom == SetRestart))
+	if (m_nRestartAsk != 0 && !(nKey == RMKeyEnter && m_SetKind[nFrom] == SetRestart))
 	{
 		CancelRestart ();		// anything but Enter on RESTART again says no
 	}
 	switch (nKey)
 	{
 	case RMKeyUp:		m_Set.nSelected = nFrom > 0 ? nFrom - 1 : 0;			break;
-	case RMKeyDown:		m_Set.nSelected = nFrom + 1 < SetRows ? nFrom + 1 : nFrom;	break;
+	case RMKeyDown:		m_Set.nSelected = nFrom + 1 < m_Set.nRows ? nFrom + 1 : nFrom;	break;
 	case RMKeyHome:		m_Set.nSelected = 0;						break;
-	case RMKeyEnd:		m_Set.nSelected = SetRows - 1;					break;
+	case RMKeyEnd:		m_Set.nSelected = m_Set.nRows - 1;				break;
 	case RMKeyLeft:
 	case RMKeyPageUp:	ChangeSetting (-1, pbReboot);					break;
 	case RMKeyRight:
@@ -1284,7 +1302,7 @@ void CKernel::KeySettings (unsigned nKey, boolean *pbReboot)
 void CKernel::ChangeSetting (int nDelta, boolean *pbReboot)
 {
 	const boolean bComposite = CRMVideo::GetOutput () == RMVideoComposite;
-	switch (m_Set.nSelected)
+	switch (m_SetKind[m_Set.nSelected])
 	{
 	case SetOutput:
 		if (nDelta != 0)
@@ -1334,6 +1352,11 @@ void CKernel::ChangeSetting (int nDelta, boolean *pbReboot)
 			}
 			ResetChoices ();
 		}
+		break;
+
+	case SetCRTH:
+	case SetCRTV:
+		if (nDelta != 0) CRMVideo::StepCRTOffset (m_SetKind[m_Set.nSelected] == SetCRTV, nDelta);
 		break;
 
 	case SetZone:

@@ -1,6 +1,6 @@
 # About this repository
 
-This is the source code of the RETROMETAL launcher, published with each release. Everything needed to build it is here. It is a personal project, and its development doesn't happen here.
+This is the source code of the RMP launcher, published with each release. Everything needed to build it is here. It is a personal project, and its development doesn't happen here.
 
 - **Bug reports** are welcome in the issues. Please include the version, your Raspberry Pi model, the video output (HDMI or composite), the steps to reproduce the problem, what you expected and what happened. I may fix it later, or not at all, and I can't always answer.
 - **Suggestions** are welcome too, but they are not a commitment.

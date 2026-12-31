@@ -27,7 +27,10 @@ static const uint32_t UiDivider		= RMLookEdge;
 static const uint32_t UiPanel		= RMLookPanel;
 // The look for a page's surface and font: HDMI's frame, or composite's safe area as the launcher draws it
 TRMLook UiLook (const TRMSurface &rSurface, const TRMFont &rFont);
-const rmlook_deco_t *UiDeco (void);		// the launcher's decoration (the file server's page too)
+static const char UiName[] = "LAUNCHER";	// the header's (once RETROMETAL)
+const rmlook_deco_t *UiDeco (void);		// the launcher's decoration, the RMP icon
+const rmlook_icon_t &UiLogo (const TRMLook &L);	// the RMP logo for ABOUT at this output's size
+void UiSetPAL (bool bPAL);			// a 50 Hz TV frame: its pixels are wider than NTSC's (the logos' widths)
 // The players' colours, as the CVBS bridge's light bars: blue, red, green, pink
 static const uint32_t UiPlayer[4] =
 {
@@ -68,7 +71,7 @@ struct TUiBand
 	const char	*pVideo;	// "HDMI 720p60", "composite NTSC 4.43 240p"
 };
 
-// The look's header: RASPMETAL, the pages' names (the current one underlined), the decoration; the clock and APPS'
+// The look's header: LAUNCHER, the pages' names (the current one underlined), the decoration; the clock and APPS'
 // order left of it (the board no longer shown, the video in the footer)
 void UiDrawBand (const TRMSurface &S, const TRMFont &F, const TRMFont &Strong, const TUiLayout &L,
 		 const TUiBand &B);

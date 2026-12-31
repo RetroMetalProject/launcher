@@ -209,9 +209,10 @@ private:
 
 	// SETTINGS: its rows; VIDEO's and OUTPUT's choice until Enter applies it; RESTART asked
 	TLauncherSettingsModel	m_Set;
-	TRMLookSetting		m_SetRows[5];
-	CString			m_SetValue[5], m_SetNote[5];
-	const char		*m_SetAsk[5];
+	TRMLookSetting		m_SetRows[7];
+	CString			m_SetValue[7], m_SetNote[7];		// by kind (kernel.cpp's SetOutput...)
+	int			m_SetKind[7];	// each row's
+	const char		*m_SetAsk[7];
 	unsigned		m_nVideoPending;	// HDMI: the launcher's modes (kernel.cpp's s_HDMIModes)
 	TRMVideoStandard	m_StandardPending;	// composite: a standard, progressive
 	boolean			m_bInterlacedPending;

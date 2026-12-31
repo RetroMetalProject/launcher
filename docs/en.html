@@ -12,14 +12,15 @@
 </head>
 <body>
 <header class="bar">
-  <a class="name" href="#top">RETROMETAL</a>
+  <a class="name" href="#top">RETRO METAL PROJECT</a>
   <span class="lang"><a class="on" href="en.html">English</a> <a href="es.html">Español</a></span>
-  <span class="stripes" aria-hidden="true"></span>
+  <img class="icon" src="images/rmp-icon.png" alt="" width="46" height="44">
 </header>
 
 <main id="top">
-<h1 class="title">RETROMETAL</h1>
-<p class="lead">Emulators and games for the Raspberry Pi, without Linux · launcher 0.9.0.7 beta</p>
+<p class="logo"><img src="images/rmp-logo.png" alt="RMP" width="192" height="192"></p>
+<h1 class="title">RETRO METAL PROJECT</h1>
+<p class="lead">Emulators and games for the Raspberry Pi, without Linux · launcher 0.9.0.8 beta</p>
 
 <nav class="toc">
 <ol>
@@ -121,7 +122,7 @@ the screen says "CONNECT TO HDMI0": move the cable and press any key.</p>
 <p>A new card has no apps yet, so the launcher opens on <b>CATALOG</b>, with the first app selected. It needs the
 network first: plug in a cable, or join your Wi-Fi in NETWORK (section 5).</p>
 <figure><img src="images/catalog-first.png" alt="CATALOG on a new card" width="1280" height="720">
-<figcaption>The first start: CATALOG, with MetalNext selected.</figcaption></figure>
+<figcaption>The first start: CATALOG, with the first app selected.</figcaption></figure>
 
 <h3>4.2 The sections</h3>
 <p>The launcher has seven sections across the top: <b>APPS</b>, <b>CATALOG</b>, <b>FILES</b>, <b>INPUT</b>,
@@ -295,6 +296,7 @@ matter in the games.</p>
   COMPOSITE: <kbd>←</kbd> <kbd>→</kbd> choose, <kbd>Enter</kbd> switches; the Pi restarts when the output
   changes</td></tr>
   <tr><td>VIDEO MODE</td><td>the mode (10.1)</td></tr>
+  <tr><td>CRT H OFFSET, CRT V OFFSET</td><td>only on composite: move the picture on the TV (10.2)</td></tr>
   <tr><td>CLOCK ZONE</td><td>your time zone, as NETWORK's ZONE</td></tr>
   <tr><td>RESTART</td><td>restarts the Pi: <kbd>Enter</kbd>, then <kbd>Enter</kbd> again</td></tr>
 </table>
@@ -310,6 +312,14 @@ A) keeps it, for the launcher and every app. <kbd>Esc</kbd>, any other key, or 1
 so a display that can't show the new mode is back in 10 seconds.</p>
 <figure><img src="images/video-keep.png" alt="Keep this video mode?" width="1280" height="720">
 <figcaption>After the switch: Enter keeps it, with the seconds left.</figcaption></figure>
+<h3>10.2 The picture position on a CRT</h3>
+<p>Each TV shows the picture a little higher, lower or to one side. On composite, SETTINGS has two rows to centre it:
+<b>CRT H OFFSET</b> moves it left and right, and <b>CRT V OFFSET</b> up and down. <kbd>←</kbd> <kbd>→</kbd> move the
+picture at once, and the position is kept on the card.</p>
+<figure><img src="images/settings-crt.png" alt="SETTINGS on composite" width="960" height="720">
+<figcaption>SETTINGS on composite: the picture moved 4 steps right and 3 lines up.</figcaption></figure>
+<p>The emulators have the same two rows, and all of them use the same position. An emulator that isn't up to date ignores
+it: update it in CATALOG.</p>
 
 <h2 id="about"><span class="n">11.</span> ABOUT</h2>
 <figure><img src="images/about.png" alt="ABOUT" width="1280" height="720">
@@ -328,6 +338,8 @@ an update), the catalog's address, and the licence.</p>
   <tr><td>The TV's picture rolls, or has no colour</td><td>The TV wants another standard: SETTINGS, VIDEO MODE,
   <kbd>←</kbd> <kbd>→</kbd> to NTSC (or PAL), <kbd>Enter</kbd>, then <kbd>Enter</kbd> to keep it. A rolling picture is
   usually readable enough to get there.</td></tr>
+  <tr><td>The picture is off-centre on a CRT, or an edge is cut</td><td>SETTINGS, CRT H OFFSET and CRT V OFFSET
+  (10.2).</td></tr>
   <tr><td>CATALOG says "No network"</td><td>Plug in a cable, or JOIN your Wi-Fi in NETWORK (section 5); then
   <kbd>R</kbd> in CATALOG.</td></tr>
   <tr><td>"The catalog could not be downloaded"</td><td>The network has no internet, or the site didn't answer:
@@ -362,7 +374,7 @@ the <a href="https://terminus-font.sourceforge.net">Terminus</a> font (Dimitar Z
 device trees built from Linux, GPL v2) and the Wi-Fi chips' firmware (Cypress and Synaptics), each with its licence.</p>
 <p>Raspberry Pi is a trademark of Raspberry Pi Ltd.</p>
 
-<footer>RetroMetal guide · launcher 0.9.0.7 beta · <a href="#top">Top</a></footer>
+<footer>RetroMetal guide · launcher 0.9.0.8 beta · <a href="#top">Top</a></footer>
 </main>
 </body>
 </html>

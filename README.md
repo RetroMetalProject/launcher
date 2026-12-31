@@ -1,4 +1,4 @@
-# RETROMETAL launcher
+# RMP launcher
 
 The launcher of Retro Metal Project: the menu a RETROMETAL card starts with, on the Raspberry Pi 3, 4 and 5. It runs
 bare metal, without Linux, on the Circle library, with HDMI or composite video. It starts the programs on the card,
@@ -9,11 +9,11 @@ the card's files, sets up pads and the network, and updates itself.
 (from `docs/`): making a card, the launcher, and the sections every app shares. A new card: the release's
 `retrometal-card-<version>.zip`.
 
-This is the source of the launcher 0.9.0.7 beta (build `6cecb678`, shown in its ABOUT section).
+This is the source of the launcher 0.9.0.8 beta (build `24adf021`, shown in its ABOUT section).
 
 The launcher is free software under the GNU General Public License, version 3 or (at your option) any later version
 (`COPYING`). The parts that are other people's, and their licences, are listed in `LICENSES.md`; `NOTICE` dates our
-changes to their code.
+changes to their code. Retro Metal Project's logo and icon (`apps/launcher/art/`) are not under the GPL (`LICENSES.md`).
 
 ## Building
 
@@ -21,7 +21,7 @@ On Linux, with:
 
 - the Arm GNU Toolchain 15.2.Rel1 for `aarch64-none-elf` (from developer.arm.com), in
   `~/opt/arm-gnu-toolchain-15.2.rel1-x86_64-aarch64-none-elf` or wherever `TOOLCHAIN` says;
-- `make`, `patch` and `python3`;
+- `make`, `patch`, and `python3` with Pillow (for the logo; the release uses Pillow 12.1.1);
 - the submodules in `third_party/`: circle-stdlib, Circle, circle-newlib, Circle's hostap and Mbed TLS, unmodified
   forks of those projects at the commits `third_party.txt` names. In a clone:
 
@@ -42,7 +42,7 @@ Pi 4's start code (Circle's `boot/armstub`). `release.py` packs them into `out/r
 the catalog offers it, with `SHA256SUMS`. The launcher unpacks it into `LAUNCHER/A` or `LAUNCHER/B` on its card when it
 updates itself, so the card starts on any of the three boards.
 
-**Releases:** GitHub Actions builds each tag, `v<version>` (this one `v0.9.0.7-beta`), in these steps and publishes the zips.
+**Releases:** GitHub Actions builds each tag, `v<version>` (this one `v0.9.0.8-beta`), in these steps and publishes the zips.
 Built with the same toolchain, in any folder without spaces in its path, the kernels are byte-identical to the
 release's.
 
@@ -62,7 +62,7 @@ release's.
 
 ## About this repository
 
-This is the source code of the RETROMETAL launcher, published with each release. Everything needed to build it is here. It is a personal project, and its development doesn't happen here.
+This is the source code of the RMP launcher, published with each release. Everything needed to build it is here. It is a personal project, and its development doesn't happen here.
 
 - **Bug reports** are welcome in the issues. Please include the version, your Raspberry Pi model, the video output (HDMI or composite), the steps to reproduce the problem, what you expected and what happened. I may fix it later, or not at all, and I can't always answer.
 - **Suggestions** are welcome too, but they are not a commitment.
